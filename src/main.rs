@@ -75,6 +75,11 @@ fn show_window(window: tauri::WebviewWindow) {
 
 fn main() {
     atualizacao::depois_de_atualizar();
+    let mut contexto = tauri::generate_context!();
+    if std::env::var_os("HUNT_TOWERS_HIDDEN").is_some() {
+        // cópia de teste: não conversa com o programa aberto nem divide a pasta do WebView2 com ele
+        contexto.config_mut().identifier = "app.hunttowers.teste".into();
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(w) = app.get_webview_window("main") {
@@ -97,6 +102,6 @@ fn main() {
             atualizacao::app_update_check,
             atualizacao::app_update_install
         ])
-        .run(tauri::generate_context!())
+        .run(contexto)
         .expect("falha ao iniciar Hunt Showdown - Towers");
 }

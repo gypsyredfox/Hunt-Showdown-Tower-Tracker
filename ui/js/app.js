@@ -72,15 +72,18 @@ function brushClip(el, seed) {
   el.style.clipPath = `polygon(${p.join(",")})`;
 }
 const HALO = r => `<circle class="halo" cx="20" cy="20" r="${r}" fill="none" stroke="#d7263d" stroke-width="2"/>`;
-const GIFT = `<circle cx="20" cy="20" r="16" fill="rgba(12,16,19,.8)" stroke="#d7263d" stroke-width="2.6"/>
+// Presente: quadrado azul-gelo, para não se confundir com o círculo vermelho das torres.
+const QUADRO = a => `<rect x="3.5" y="3.5" width="33" height="33" rx="7" ${a}/>`;
+const GIFT = QUADRO('fill="rgba(10,24,34,.88)" stroke="#6cc8f2" stroke-width="3"') + `
   <rect x="11.5" y="18" width="17" height="11" fill="#d7263d"/><rect x="10" y="14" width="20" height="5" fill="#e8475b"/>
   <rect x="18.6" y="14" width="2.8" height="15" fill="#f5ebeb"/>
   <path d="M20 14c-2.4-4.6-7.4-4.4-6.6-.8.6 2 4.4 1.6 6.6.8zM20 14c2.4-4.6 7.4-4.4 6.6-.8-.6 2-4.4 1.6-6.6.8z" fill="none" stroke="#f5ebeb" stroke-width="1.6"/>`;
-const ON = `<circle cx="20" cy="20" r="15" fill="#3f6b33" stroke="#8cc46c" stroke-width="3"/>
-  <path d="M12.5 20.5 L18 26 L28 14.5" fill="none" stroke="#f2f7ee" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const CERTO = `<path d="M12.5 20.5 L18 26 L28 14.5" fill="none" stroke="#f2f7ee" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ON = `<circle cx="20" cy="20" r="15" fill="#3f6b33" stroke="#8cc46c" stroke-width="3"/>` + CERTO;
+const FEITO = { principal: ON, evento: QUADRO('fill="#3f6b33" stroke="#8cc46c" stroke-width="3"') + CERTO };
 const SVG = {
   principal: HALO(15) + `<circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/>`,
-  evento: HALO(16) + GIFT,
+  evento: QUADRO('class="halo" fill="none" stroke="#6cc8f2" stroke-width="2"') + GIFT,
 };
 
 function buildTabs() {
@@ -121,7 +124,7 @@ function drawDots() {
     b.dataset.camada = c; b.dataset.i = i;
     b.style.left = x / MAP_SIZE * 100 + "%"; b.style.top = y / MAP_SIZE * 100 + "%";
     b.setAttribute("aria-label", `${CAMADAS[c].nome} ${i + 1}`);
-    b.innerHTML = `<svg viewBox="0 0 40 40">${on ? ON : SVG[c]}</svg>`;
+    b.innerHTML = `<svg viewBox="0 0 40 40">${on ? FEITO[c] : SVG[c]}</svg>`;
     b.addEventListener("click", () => { toggle(c, i, b); b.blur(); });
     b.addEventListener("mouseenter", () => tip(c, i, b));
     b.addEventListener("mouseleave", () => $("tip").classList.remove("show"));
@@ -133,7 +136,7 @@ function toggle(c, i, b) {
   v.has(i) ? v.delete(i) : v.add(i);
   const on = v.has(i);
   b.classList.toggle("on", on);
-  b.querySelector("svg").innerHTML = on ? ON : SVG[c];
+  b.querySelector("svg").innerHTML = on ? FEITO[c] : SVG[c];
   b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
   tip(c, i, b); panel(); save();
 }

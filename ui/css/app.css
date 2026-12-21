@@ -177,6 +177,8 @@ kbd { font: inherit; font-size: 12px; letter-spacing: .22em; color: var(--ink);
   box-shadow: inset 0 0 0 1px rgba(218,226,228,.12); overflow: hidden; }
 .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--blood);
   transition: width .35s ease, background .35s; }
+#p-evento .bar i { background: #6cc8f2; }   /* mesma cor do marcador de presente */
+#p-evento .bar.full i { background: var(--moss); }
 .bar.full i { background: var(--moss); }
 
 .reset {
