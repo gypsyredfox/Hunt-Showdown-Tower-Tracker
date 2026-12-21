@@ -115,6 +115,8 @@ def main():
     sha = hashlib.sha256(data).hexdigest()
     (dist / f"{ASSET}.sha256").write_text(f"{sha}  {ASSET}\n", encoding="ascii")
     print("sha256", sha)
+    # o programa instalado lê este arquivo para saber que existe versão nova
+    (dist / "versao.json").write_text(json.dumps({"versao": ver, "notas": notes, "sha256": sha, "tamanho": len(data)}, ensure_ascii=False, indent=1), encoding="utf-8")
     if env_file.get("COPY_EXE_TO"):
         try:
             shutil.copy2(exe, env_file["COPY_EXE_TO"])
@@ -138,7 +140,7 @@ def main():
     try:
         run(["git", "push", "origin", "main"])
         run(["git", "push", "-f", "origin", f"v{ver}"])
-        run(["gh", "release", "create", f"v{ver}", str(dist / ASSET), str(dist / f"{ASSET}.sha256"),
+        run(["gh", "release", "create", f"v{ver}", str(dist / ASSET), str(dist / f"{ASSET}.sha256"), str(dist / "versao.json"),
              "-R", f"{pub}/Hunt-Showdown-Towers", "--title", f"Hunt Showdown - Towers {ver}", "--notes", notes, "--latest"])
     finally:
         run(["gh", "auth", "switch", "-h", "github.com", "-u", env_file["GH_DEFAULT_ACCOUNT"]], check=False)

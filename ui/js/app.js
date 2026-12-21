@@ -304,7 +304,7 @@ addEventListener("contextmenu", e => e.preventDefault());
 // ---------- atualização obrigatória ----------
 async function procurarAtualizacao() {
   if (!T || bloqueado()) return;
-  let u; try { u = await invoke("app_update_check"); } catch (e) { return; }   // sem internet: segue normal
+  let u; try { u = await invoke("app_update_check"); } catch (e) { setTimeout(procurarAtualizacao, 5 * 60 * 1000); return; }   // sem internet: segue normal e tenta de novo
   if (!u.pendente) return;
   $("upd-v").textContent = `Versão ${u.atual} → ${u.nova}`;
   const itens = (u.notas || "").split("\n").map(l => l.replace(/^[-*]\s+/, "").replace(/\*\*/g, "").trim()).filter(l => l && !l.startsWith("#"));

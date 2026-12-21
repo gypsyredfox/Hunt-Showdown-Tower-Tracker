@@ -1,5 +1,5 @@
 //! Atualização obrigatória pelas versões publicadas no GitHub.
-//! A versão nova precisa ter dois arquivos: o EXE e o .sha256 dele.
+//! Cada versão publicada tem o EXE e um versao.json (versão, notas e SHA-256 do EXE).
 
 use std::fs;
 use std::io::{Read, Write};
@@ -33,35 +33,31 @@ fn agente() -> ureq::Agent {
 }
 
 struct Versao {
-    tag: String,
+    versao: String,
     notas: String,
-    exe: String,
-    sha: String,
+    sha256: String,
     tamanho: u64,
 }
 
+/// Lê o versao.json da versão mais nova. É um download comum do GitHub, e não a API,
+/// que só aceita 60 consultas por hora de cada endereço de internet.
 fn ultima() -> Result<Versao, String> {
     let txt = agente()
-        .get(&format!("https://api.github.com/repos/{REPO}/releases/latest"))
-        .set("Accept", "application/vnd.github+json")
+        .get(&format!("https://github.com/{REPO}/releases/latest/download/versao.json"))
         .call()
         .map_err(|e| e.to_string())?
         .into_string()
         .map_err(|e| e.to_string())?;
     let v: serde_json::Value = serde_json::from_str(&txt).map_err(|e| e.to_string())?;
-    let arquivos = v["assets"].as_array().cloned().unwrap_or_default();
-    let prefixo = format!("https://github.com/{REPO}/releases/download/");
-    let achar = |nome: &str| -> Result<(String, u64), String> {
-        let a = arquivos.iter().find(|a| a["name"].as_str() == Some(nome)).ok_or(format!("a versão nova não tem {nome}"))?;
-        let url = a["browser_download_url"].as_str().unwrap_or("").to_string();
-        if !url.starts_with(&prefixo) {
-            return Err("endereço de download inesperado".into());
-        }
-        Ok((url, a["size"].as_u64().unwrap_or(0)))
-    };
-    let (exe, tamanho) = achar(ASSET)?;
-    let (sha, _) = achar(&format!("{ASSET}.sha256"))?;
-    Ok(Versao { tag: v["tag_name"].as_str().ok_or("versão sem nome")?.into(), notas: v["body"].as_str().unwrap_or("").into(), exe, sha, tamanho })
+    let campo = |n: &str| v[n].as_str().unwrap_or("").trim().to_string();
+    let (versao, sha256) = (campo("versao"), campo("sha256").to_ascii_lowercase());
+    if versao.is_empty() || !versao.chars().all(|c| c.is_ascii_digit() || c == '.') {
+        return Err("versão nova com nome inválido".into());
+    }
+    if sha256.len() != 64 || !sha256.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("versão nova sem conferência".into());
+    }
+    Ok(Versao { versao, notas: campo("notas"), sha256, tamanho: v["tamanho"].as_u64().unwrap_or(0) })
 }
 
 #[tauri::command]
@@ -74,7 +70,7 @@ pub async fn app_update_check() -> Result<serde_json::Value, String> {
     tauri::async_runtime::spawn_blocking(|| {
         let (cur, r) = (versao(), ultima()?);
         Ok(serde_json::json!({
-            "atual": cur, "nova": r.tag.trim_start_matches('v'), "pendente": mais_nova(&r.tag, &cur), "notas": r.notas, "tamanho": r.tamanho
+            "atual": cur, "nova": r.versao, "pendente": mais_nova(&r.versao, &cur), "notas": r.notas, "tamanho": r.tamanho
         }))
     })
     .await
@@ -92,18 +88,12 @@ pub async fn app_update_install(app: tauri::AppHandle) -> Result<(), String> {
 
 fn instalar(app: &tauri::AppHandle) -> Result<(), String> {
     let v = ultima()?;
-    if !mais_nova(&v.tag, &versao()) {
+    if !mais_nova(&v.versao, &versao()) {
         return Err("o programa já está na versão mais nova".into());
-    }
-    let ag = agente();
-    let esperado = ag.get(&v.sha).call().map_err(|e| e.to_string())?.into_string().map_err(|e| e.to_string())?;
-    let esperado = esperado.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
-    if esperado.len() != 64 || !esperado.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Err("arquivo de conferência inválido".into());
     }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let (novo, velho) = (exe.with_extension("exe.new"), exe.with_extension("exe.old"));
-    let r = baixar(app, &ag, &v, &novo, &esperado);
+    let r = baixar(app, &v, &novo);
     if r.is_err() {
         let _ = fs::remove_file(&novo);
         return r;
@@ -125,8 +115,8 @@ fn instalar(app: &tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-fn baixar(app: &tauri::AppHandle, ag: &ureq::Agent, v: &Versao, novo: &std::path::Path, esperado: &str) -> Result<(), String> {
-    let resp = ag.get(&v.exe).call().map_err(|e| e.to_string())?;
+fn baixar(app: &tauri::AppHandle, v: &Versao, novo: &std::path::Path) -> Result<(), String> {
+    let resp = agente().get(&format!("https://github.com/{REPO}/releases/download/v{}/{ASSET}", v.versao)).call().map_err(|e| e.to_string())?;
     let total: u64 = resp.header("Content-Length").and_then(|s| s.parse().ok()).unwrap_or(v.tamanho);
     let mut leitor = resp.into_reader().take(LIMITE);
     let mut saida = fs::File::create(novo).map_err(|e| format!("não consegui gravar na pasta do programa: {e}"))?;
@@ -149,7 +139,7 @@ fn baixar(app: &tauri::AppHandle, ag: &ureq::Agent, v: &Versao, novo: &std::path
     }
     saida.sync_all().map_err(|e| e.to_string())?;
     let obtido: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
-    if obtido != esperado || !inicio.starts_with(b"MZ") {
+    if obtido != v.sha256 || !inicio.starts_with(b"MZ") {
         return Err("o arquivo baixado não confere (download incompleto). Tente de novo.".into());
     }
     Ok(())
