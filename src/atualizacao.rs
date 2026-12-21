@@ -8,7 +8,7 @@ use std::time::Duration;
 use sha2::{Digest, Sha256};
 use tauri::Emitter;
 
-const REPO: &str = "gypsyredfox/Hunt-Showdown-Towers";
+const REPO: &str = "gypsyredfox/Hunt-Showdown-Tower-Tracker";
 const ASSET: &str = "Hunt-Showdown-Towers.exe";
 const AGENTE: &str = "HuntShowdownTowers-updater";
 const LIMITE: u64 = 200 * 1024 * 1024;
@@ -35,6 +35,8 @@ fn agente() -> ureq::Agent {
 struct Versao {
     versao: String,
     notas: String,
+    /// notas em outros idiomas: { "en": "...", "es": "..." }
+    traducoes: serde_json::Value,
     sha256: String,
     tamanho: u64,
 }
@@ -57,7 +59,7 @@ fn ultima() -> Result<Versao, String> {
     if sha256.len() != 64 || !sha256.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err("versão nova sem conferência".into());
     }
-    Ok(Versao { versao, notas: campo("notas"), sha256, tamanho: v["tamanho"].as_u64().unwrap_or(0) })
+    Ok(Versao { versao, notas: campo("notas"), traducoes: v["traducoes"].clone(), sha256, tamanho: v["tamanho"].as_u64().unwrap_or(0) })
 }
 
 #[tauri::command]
@@ -70,7 +72,7 @@ pub async fn app_update_check() -> Result<serde_json::Value, String> {
     tauri::async_runtime::spawn_blocking(|| {
         let (cur, r) = (versao(), ultima()?);
         Ok(serde_json::json!({
-            "atual": cur, "nova": r.versao, "pendente": mais_nova(&r.versao, &cur), "notas": r.notas, "tamanho": r.tamanho
+            "atual": cur, "nova": r.versao, "pendente": mais_nova(&r.versao, &cur), "notas": r.notas, "traducoes": r.traducoes, "tamanho": r.tamanho
         }))
     })
     .await

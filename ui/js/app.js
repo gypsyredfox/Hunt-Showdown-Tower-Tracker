@@ -13,10 +13,46 @@ const $ = id => document.getElementById(id);
 const COARSE = matchMedia("(pointer: coarse)").matches;
 const EMPE = matchMedia("(max-width: 900px), (max-aspect-ratio: 1/1)");   // mesmo corte do CSS
 
+// ---------- idioma: o do Windows, até a pessoa escolher outro na lista ----------
+let lingua = "en", escolhida = null, update = null;
+const t = (k, v = {}) => IDIOMAS[lingua].t[k].replace(/\{(\w)\}/g, (_, n) => v[n]);
+function traduzir() {
+  document.documentElement.lang = lingua;
+  for (const e of document.querySelectorAll("[data-t]")) e.innerHTML = t(e.dataset.t);
+  $("lingua-img").src = `flags/${IDIOMAS[lingua].bandeira}.svg`;
+  for (const o of $("lingua-lista").children) o.setAttribute("aria-selected", o.dataset.l === lingua);
+  document.title = "Hunt Showdown: " + t("titulo");
+  if (T) invoke("nomear_janela", { portugues: lingua === "pt-BR" }).catch(() => {});
+  if (update) notasDaVersao();
+  if (!$("upd-btn").disabled) $("upd-txt").textContent = t("agora");
+  if (lado) { drawDots(); fit(); }   // o cabeçalho pode mudar de altura
+}
+function abrirIdiomas(abrir) {
+  $("lingua").classList.toggle("aberta", abrir);
+  $("lingua-btn").setAttribute("aria-expanded", abrir);
+  if (abrir) ($("lingua-lista").querySelector("[aria-selected=true]") || $("lingua-lista").firstChild).focus();
+}
+function montarIdiomas() {
+  for (const [k, v] of Object.entries(IDIOMAS)) {
+    const b = document.createElement("button");
+    b.dataset.l = b.lang = k; b.setAttribute("role", "option");
+    b.innerHTML = `<img src="flags/${v.bandeira}.svg" alt=""><span>${v.nome}</span>`;
+    b.addEventListener("click", () => { lingua = escolhida = k; traduzir(); abrirIdiomas(false); b.blur(); save(); });
+    $("lingua-lista").appendChild(b);
+  }
+  $("lingua-btn").addEventListener("click", () => abrirIdiomas(!$("lingua").classList.contains("aberta")));
+  addEventListener("pointerdown", e => { if (!e.target.closest("#lingua")) abrirIdiomas(false); }, true);
+  $("lingua").addEventListener("keydown", e => {
+    if (e.key === "Escape") { abrirIdiomas(false); $("lingua-btn").focus(); }
+    const passo = { ArrowDown: 1, ArrowUp: -1 }[e.key], l = [...$("lingua-lista").children];
+    if (passo && $("lingua").classList.contains("aberta")) { e.preventDefault(); l[(l.indexOf(document.activeElement) + passo + l.length) % l.length].focus(); }
+  });
+}
+
 // ---------- camadas: cada filtro liga uma ----------
 const CAMADAS = {
-  principal: { pontos: k => MAPS[k].torres, nome: "Torre", feito: "visitada" },
-  evento: { pontos: k => MAPS[k].presentes, nome: "Presente", feito: "coletado" },
+  principal: { pontos: k => MAPS[k].torres, nome: "torre", feito: "visitada" },
+  evento: { pontos: k => MAPS[k].presentes, nome: "presente", feito: "coletado" },
 };
 const LISTA = Object.keys(CAMADAS);
 const filtros = { principal: true, evento: true };
@@ -42,6 +78,7 @@ function parse(json) {
       if (raw.evento && raw.evento[k]) s.evento[k].visited = ints(raw.evento[k].visited, MAPS[k].presentes.length);
     }
     if (ORDER.includes(raw.current)) current = raw.current;
+    if (IDIOMAS[raw.idioma]) escolhida = raw.idioma;
     if (raw.filtros) for (const c of LISTA) if (typeof raw.filtros[c] === "boolean") filtros[c] = raw.filtros[c];
   } catch (e) {}
   return s;
@@ -51,6 +88,7 @@ function writeNow() {
   saveT = 0;
   // as chaves dos mapas mantêm o formato do rastreador antigo; o evento fica em "evento"
   const out = { current, filtros, evento: {} }, srt = v => [...v].sort((a, b) => a - b);
+  if (escolhida) out.idioma = escolhida;
   for (const k of ORDER) {
     out[k] = { visited: srt(state.principal[k].visited), counter: state.principal[k].counter };
     out.evento[k] = { visited: srt(state.evento[k].visited) };
@@ -123,7 +161,7 @@ function drawDots() {
     b.className = "dot" + (on ? " on" : "") + (c === "evento" ? " gift" : "");
     b.dataset.camada = c; b.dataset.i = i;
     b.style.left = x / MAP_SIZE * 100 + "%"; b.style.top = y / MAP_SIZE * 100 + "%";
-    b.setAttribute("aria-label", `${CAMADAS[c].nome} ${i + 1}`);
+    b.setAttribute("aria-label", `${t(CAMADAS[c].nome)} ${i + 1}`);
     b.innerHTML = `<svg viewBox="0 0 40 40">${on ? FEITO[c] : SVG[c]}</svg>`;
     b.addEventListener("click", () => { toggle(c, i, b); b.blur(); });
     b.addEventListener("mouseenter", () => tip(c, i, b));
@@ -141,16 +179,16 @@ function toggle(c, i, b) {
   tip(c, i, b); panel(); save();
 }
 function tip(c, i, b) {
-  const t = $("tip"), on = state[c][current].visited.has(i);
+  const tp = $("tip"), on = state[c][current].visited.has(i);
   const sr = $("stage").getBoundingClientRect(), br = b.getBoundingClientRect();
-  t.innerHTML = `${CAMADAS[c].nome} ${i + 1} <i>· ${on ? CAMADAS[c].feito : "clique para marcar"}</i>`;
-  const half = t.offsetWidth / 2, x = br.left + br.width / 2 - sr.left;
-  t.style.left = Math.max(half, Math.min(sr.width - half, x)) + "px";
+  tp.innerHTML = `${t(CAMADAS[c].nome)} ${i + 1} <i>· ${t(on ? CAMADAS[c].feito : "clique")}</i>`;
+  const half = tp.offsetWidth / 2, x = br.left + br.width / 2 - sr.left;
+  tp.style.left = Math.max(half, Math.min(sr.width - half, x)) + "px";
   const emBaixo = br.top - sr.top < 50;
-  t.style.top = (br.top - sr.top + (emBaixo ? br.height + 56 : 0)) + "px";
-  t.classList.add("show");
+  tp.style.top = (br.top - sr.top + (emBaixo ? br.height + 56 : 0)) + "px";
+  tp.classList.add("show");
   clearTimeout(tipT);
-  if (COARSE) tipT = setTimeout(() => t.classList.remove("show"), 1600);
+  if (COARSE) tipT = setTimeout(() => tp.classList.remove("show"), 1600);
 }
 function panel() {
   let feitos = 0, total = 0;
@@ -307,35 +345,40 @@ addEventListener("contextmenu", e => e.preventDefault());
 // ---------- atualização obrigatória ----------
 async function procurarAtualizacao() {
   if (!T || bloqueado()) return;
-  let u; try { u = await invoke("app_update_check"); } catch (e) { setTimeout(procurarAtualizacao, 5 * 60 * 1000); return; }   // sem internet: segue normal e tenta de novo
-  if (!u.pendente) return;
-  $("upd-v").textContent = `Versão ${u.atual} → ${u.nova}`;
-  const itens = (u.notas || "").split("\n").map(l => l.replace(/^[-*]\s+/, "").replace(/\*\*/g, "").trim()).filter(l => l && !l.startsWith("#"));
-  const box = $("upd-notas"); box.innerHTML = "";
-  if (itens.length) {
-    const h = document.createElement("h3"), ul = document.createElement("ul"); h.textContent = "O que mudou";
-    for (const t of itens) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
-    box.append(h, ul);
-  }
+  try { update = await invoke("app_update_check"); } catch (e) { setTimeout(procurarAtualizacao, 5 * 60 * 1000); return; }   // sem internet: segue normal e tenta de novo
+  if (!update.pendente) { update = null; return; }
+  notasDaVersao();
+  abrirIdiomas(false);
   window.flushSave();
   $("app").inert = true;
   $("upd").classList.add("show");   // só sai daqui atualizando
   $("upd-btn").focus();
 }
+function notasDaVersao() {
+  const u = update, tr = u.traducoes || {};
+  $("upd-v").textContent = t("versao", { a: u.atual, b: u.nova });
+  const itens = (lingua === "pt-BR" ? u.notas : tr[lingua] || tr.en || u.notas || "").split("\n").map(l => l.replace(/^[-*]\s+/, "").replace(/\*\*/g, "").trim()).filter(l => l && !l.startsWith("#"));
+  const box = $("upd-notas"); box.innerHTML = "";
+  if (itens.length) {
+    const h = document.createElement("h3"), ul = document.createElement("ul"); h.textContent = t("mudou");
+    for (const it of itens) { const li = document.createElement("li"); li.textContent = it; ul.appendChild(li); }
+    box.append(h, ul);
+  }
+}
 $("upd-btn").addEventListener("click", async () => {
   const b = $("upd-btn"), txt = $("upd-txt"), erro = $("upd-erro");
-  b.disabled = true; erro.classList.remove("show"); $("upd").classList.add("baixando"); txt.textContent = "Baixando…";
+  b.disabled = true; erro.classList.remove("show"); $("upd").classList.add("baixando"); txt.textContent = t("baixando");
   window.flushSave();
-  try { await invoke("app_update_install"); txt.textContent = "Reiniciando…"; }
+  try { await invoke("app_update_install"); txt.textContent = t("reiniciando"); }
   catch (e) {
-    erro.textContent = "Não deu certo: " + e; erro.classList.add("show");
-    $("upd").classList.remove("baixando"); $("upd-bar").style.width = "0"; b.disabled = false; txt.textContent = "Tentar de novo";
+    erro.textContent = t("erro") + (lingua === "pt-BR" ? " (" + e + ")" : ""); erro.classList.add("show");
+    $("upd").classList.remove("baixando"); $("upd-bar").style.width = "0"; b.disabled = false; txt.textContent = t("tentar");
   }
 });
 if (T) T.event.listen("atualizacao-progresso", ({ payload: p }) => {
   const f = p.total ? p.baixado / p.total : 0;
   $("upd-bar").style.width = f * 100 + "%";
-  $("upd-txt").textContent = f >= 1 ? "Instalando…" : `Baixando ${Math.round(f * 100)}%`;
+  $("upd-txt").textContent = f >= 1 ? t("instalando") : t("baixandoN", { n: Math.round(f * 100) });
 });
 
 // ---------- início ----------
@@ -344,8 +387,11 @@ addEventListener("resize", () => lado && fit());
 $("lg-on").innerHTML = ON; $("lg-gift").innerHTML = GIFT; $("ico-evento").innerHTML = GIFT;
 [...document.querySelectorAll(".reset .brush, .plus .brush")].forEach((e, i) => brushClip(e, 11 + i));
 buildTabs();
+montarIdiomas();
 invoke("load_state").catch(() => "{}").then(async json => {
   state = parse(json);
+  lingua = escolhida || idiomaPara(T ? await invoke("idioma_do_windows").catch(() => "") : navigator.language);
+  traduzir();
   for (const c of LISTA) $("f-" + c).checked = filtros[c];
   select(current);
   try { await Promise.race([$("mapimg").decode(), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}

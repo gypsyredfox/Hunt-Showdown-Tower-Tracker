@@ -1,11 +1,13 @@
-"""Publica uma versão nova do Hunt Showdown - Towers como release do GitHub (o atualizador do programa a encontra).
+"""Publica uma versão nova do Hunt Showdown: Tower Tracker como release do GitHub (o atualizador do programa a encontra).
 
   python tools/release.py 1.2.0 "o que mudou"
   python tools/release.py 1.2.0 --notes-file notas.md
   acrescente --dry-run para só compilar e conferir (nada é enviado)
 
 As notas aparecem na janela obrigatória de atualização ("O que mudou"):
-uma linha por item, começando com "- ".
+uma linha por item, começando com "- ". Primeiro em português; depois, se quiser,
+uma parte para cada idioma da interface, aberta por uma linha "---en---", "---es---" etc.
+Quem usa um idioma sem parte própria lê a parte em inglês.
 
 Toda versão publicada é obrigatória para quem já tem o programa.
 
@@ -30,7 +32,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_personal import load_env, scan, words  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSET = "Hunt-Showdown-Towers.exe"
+ASSET = "Hunt-Showdown-Towers.exe"  # não mudar: as versões já instaladas procuram este nome
+REPO = "Hunt-Showdown-Tower-Tracker"
 SYNC_FILES = ["build.rs", "Cargo.toml", "Cargo.lock", "tauri.conf.json"]
 SYNC_DIRS = ["src", "ui", "icons", "capabilities"]
 
@@ -80,6 +83,8 @@ def main():
         notes = rest[0] if rest else ""
     if not notes.strip():
         sys.exit("escreva o que mudou: as notas aparecem para todo mundo na janela de atualização")
+    pedacos = re.split(r"(?m)^---([A-Za-z-]+)---\s*$", notes)
+    pt, traducoes = pedacos[0].strip(), {k: t.strip() for k, t in zip(pedacos[1::2], pedacos[2::2])}
     env_file = load_env()
     need = ["GH_PUBLISH_ACCOUNT", "GH_DEFAULT_ACCOUNT", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "BUILD_DIR", "PERSONAL_WORDS"]
     miss = [k for k in need if not env_file.get(k)]
@@ -116,7 +121,7 @@ def main():
     (dist / f"{ASSET}.sha256").write_text(f"{sha}  {ASSET}\n", encoding="ascii")
     print("sha256", sha)
     # o programa instalado lê este arquivo para saber que existe versão nova
-    (dist / "versao.json").write_text(json.dumps({"versao": ver, "notas": notes, "sha256": sha, "tamanho": len(data)}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (dist / "versao.json").write_text(json.dumps({"versao": ver, "notas": pt, "traducoes": traducoes, "sha256": sha, "tamanho": len(data)}, ensure_ascii=False, indent=1), encoding="utf-8")
     if env_file.get("COPY_EXE_TO"):
         try:
             shutil.copy2(exe, env_file["COPY_EXE_TO"])
@@ -130,7 +135,7 @@ def main():
     run(["git", "config", "user.name", env_file["GIT_AUTHOR_NAME"]])
     run(["git", "config", "user.email", env_file["GIT_AUTHOR_EMAIL"]])
     run(["git", "add", "-A"])
-    run(["git", "commit", "-q", "-m", f"Hunt Showdown - Towers {ver}\n\n{notes}"], check=False)
+    run(["git", "commit", "-q", "-m", f"Hunt Showdown: Tower Tracker {ver}\n\n{pt}"], check=False)
     log = subprocess.run(["git", "log", "--format=%an%n%ae%n%cn%n%B"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout
     if re.search(r"(?i)co-authored-by|generated with", log):
         sys.exit("algum commit cita um coautor; nada foi enviado")
@@ -141,10 +146,10 @@ def main():
         run(["git", "push", "origin", "main"])
         run(["git", "push", "-f", "origin", f"v{ver}"])
         run(["gh", "release", "create", f"v{ver}", str(dist / ASSET), str(dist / f"{ASSET}.sha256"), str(dist / "versao.json"),
-             "-R", f"{pub}/Hunt-Showdown-Towers", "--title", f"Hunt Showdown - Towers {ver}", "--notes", notes, "--latest"])
+             "-R", f"{pub}/{REPO}", "--title", f"Hunt Showdown: Tower Tracker {ver}", "--notes", "\n\n".join(x for x in (traducoes.get("en"), pt) if x), "--latest"])
     finally:
         run(["gh", "auth", "switch", "-h", "github.com", "-u", env_file["GH_DEFAULT_ACCOUNT"]], check=False)
-    print(f"publicado: https://github.com/{pub}/Hunt-Showdown-Towers/releases/tag/v{ver}")
+    print(f"publicado: https://github.com/{pub}/{REPO}/releases/tag/v{ver}")
 
 
 if __name__ == "__main__":

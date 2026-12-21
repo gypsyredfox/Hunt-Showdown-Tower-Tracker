@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0c1013">
-<title>Hunt Showdown - Towers</title>
+<title>Hunt Showdown: Tower Tracker</title>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -15,16 +15,20 @@
     <div class="brand">
       <img class="logo" src="img/logo.png" alt="Hunt: Showdown 1896">
       <div class="sep"></div>
-      <div class="title"><b>Towers</b><small>Rastreador de Hunting Towers</small></div>
+      <div class="title"><b data-t="titulo"></b><small data-t="sub"></small></div>
     </div>
     <nav id="tabs"></nav>
+    <div class="lingua" id="lingua">
+      <button id="lingua-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="lingua-lista"><img id="lingua-img" alt=""><span data-t="idioma"></span><i class="seta"></i></button>
+      <div class="lista" id="lingua-lista" role="listbox"></div>
+    </div>
   </header>
 
   <main>
     <div class="card filters">
-      <h2>Filtros</h2>
-      <label class="flt"><input type="checkbox" id="f-principal"><span class="box"></span><b>Principal<small>Torres</small></b><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/></svg></label>
-      <label class="flt"><input type="checkbox" id="f-evento"><span class="box"></span><b>Evento<small>Presentes</small></b><svg viewBox="0 0 40 40" id="ico-evento"></svg></label>
+      <h2 data-t="filtros"></h2>
+      <label class="flt"><input type="checkbox" id="f-principal"><span class="box"></span><b><span data-t="principal"></span><small data-t="torres"></small></b><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/></svg></label>
+      <label class="flt"><input type="checkbox" id="f-evento"><span class="box"></span><b><span data-t="evento"></span><small data-t="presentes"></small></b><svg viewBox="0 0 40 40" id="ico-evento"></svg></label>
     </div>
 
     <section class="stage" id="stage">
@@ -36,7 +40,7 @@
             <div id="dots"></div>
           </div>
           <div class="vignette"></div>
-          <div class="cleared" id="cleared"><span>Mapa limpo</span></div>
+          <div class="cleared" id="cleared"><span data-t="limpo"></span></div>
         </div>
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
       </div>
@@ -45,27 +49,27 @@
 
     <aside>
       <div class="card">
-        <h2><img src="img/crosses.png" alt="">Contador</h2>
+        <h2><img src="img/crosses.png" alt=""><span data-t="contador"></span></h2>
         <div class="big" id="counter">0</div>
-        <div class="sub">Itens coletados</div>
-        <div class="hint"><span class="key">Pressione <kbd>ESPAÇO</kbd> para somar</span><span class="touch">Toque em <kbd>+1</kbd> para somar</span></div>
+        <div class="sub" data-t="itens"></div>
+        <div class="hint"><span class="key" data-t="tecla"></span><span class="touch" data-t="toque"></span></div>
         <button class="plus" id="plus"><span class="brush"></span>+1</button>
       </div>
 
       <div class="card">
-        <h2><img src="img/crosses.png" alt="">Neste mapa</h2>
-        <div id="p-principal"><div class="row"><span class="lbl">Torres visitadas</span><span class="val"></span></div><div class="bar"><i></i></div></div>
-        <div id="p-evento"><div class="row"><span class="lbl">Presentes coletados</span><span class="val"></span></div><div class="bar"><i></i></div></div>
-        <p class="howto" id="vazio" hidden>Marque um filtro para ver os pontos no mapa.</p>
-        <button class="reset" id="reset"><span class="brush"></span><span class="ico">↺</span>Resetar mapa</button>
+        <h2><img src="img/crosses.png" alt=""><span data-t="mapa"></span></h2>
+        <div id="p-principal"><div class="row"><span class="lbl" data-t="torresV"></span><span class="val"></span></div><div class="bar"><i></i></div></div>
+        <div id="p-evento"><div class="row"><span class="lbl" data-t="presentesC"></span><span class="val"></span></div><div class="bar"><i></i></div></div>
+        <p class="howto" id="vazio" data-t="vazio" hidden></p>
+        <button class="reset" id="reset"><span class="brush"></span><span class="ico">↺</span><span data-t="resetar"></span></button>
       </div>
 
       <div class="card">
-        <p class="howto">Clique em uma <em>torre</em> ou em um <em>presente</em> ao passar por ele no jogo: o ponto fica <em>verde</em>. Cada mapa guarda o seu progresso. Use a roda do mouse para aproximar e arraste para mover o mapa.</p>
+        <p class="howto" data-t="ajuda"></p>
         <div class="legend">
-          <span><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/></svg>Torre</span>
-          <span><svg viewBox="0 0 40 40" id="lg-gift"></svg>Presente</span>
-          <span><svg viewBox="0 0 40 40" id="lg-on"></svg>Marcado</span>
+          <span><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/></svg><b data-t="torre"></b></span>
+          <span><svg viewBox="0 0 40 40" id="lg-gift"></svg><b data-t="presente"></b></span>
+          <span><svg viewBox="0 0 40 40" id="lg-on"></svg><b data-t="marcado"></b></span>
         </div>
       </div>
     </aside>
@@ -74,16 +78,17 @@
 
 <div class="upd" id="upd" role="alertdialog" aria-modal="true" aria-labelledby="upd-t">
   <div class="box">
-    <h1 id="upd-t">Atualização pendente</h1>
-    <p>Saiu uma versão nova do programa. Atualize para continuar usando.<br><span class="vers" id="upd-v"></span></p>
+    <h1 id="upd-t" data-t="updT"></h1>
+    <p><span data-t="updP"></span><br><span class="vers" id="upd-v"></span></p>
     <div id="upd-notas"></div>
     <div class="bar"><i id="upd-bar"></i></div>
     <p class="erro" id="upd-erro"></p>
-    <button class="reset" id="upd-btn"><span class="brush"></span><span id="upd-txt">Atualizar agora</span></button>
+    <button class="reset" id="upd-btn"><span class="brush"></span><span id="upd-txt"></span></button>
   </div>
 </div>
 <div class="grain"></div>
 <script src="js/dados.js"></script>
+<script src="js/idiomas.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

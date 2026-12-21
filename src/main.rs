@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-//! Hunt Showdown - Towers: um único EXE com a interface inteira embutida.
+//! Hunt Showdown: Tower Tracker (Hunt Showdown: Torres, no Windows em português): um único EXE com a interface inteira embutida.
 //! O progresso fica em %LOCALAPPDATA%\HuntShowdownTowers\estado.json e a janela em janela.json.
 //! Na primeira vez, importa o arquivo do rastreador antigo
 //! (%LOCALAPPDATA%\HuntTowerTracker\hunt_tracker_estado.json).
@@ -73,6 +73,28 @@ fn show_window(window: tauri::WebviewWindow) {
     let _ = window.set_focus();
 }
 
+/// Idioma de exibição do Windows ("pt-BR", "ja-JP"...). HUNT_TOWERS_LANG troca a resposta nos testes.
+#[tauri::command]
+fn idioma_do_windows() -> String {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetUserDefaultUILanguage() -> u16;
+        fn LCIDToLocaleName(lcid: u32, nome: *mut u16, tam: i32, opcoes: u32) -> i32;
+    }
+    if let Ok(l) = std::env::var("HUNT_TOWERS_LANG") {
+        return l;
+    }
+    let mut b = [0u16; 85];
+    let n = unsafe { LCIDToLocaleName(GetUserDefaultUILanguage() as u32, b.as_mut_ptr(), b.len() as i32, 0) };
+    String::from_utf16_lossy(&b[..(n - 1).max(0) as usize])
+}
+
+/// O nome do programa é "Torres" em português e "Tower Tracker" nos outros idiomas.
+#[tauri::command]
+fn nomear_janela(window: tauri::WebviewWindow, portugues: bool) {
+    let _ = window.set_title(if portugues { "Hunt Showdown: Torres" } else { "Hunt Showdown: Tower Tracker" });
+}
+
 fn main() {
     atualizacao::depois_de_atualizar();
     let mut contexto = tauri::generate_context!();
@@ -90,6 +112,7 @@ fn main() {
         }))
         .setup(|app| {
             if let Some(w) = app.get_webview_window("main") {
+                nomear_janela(w.clone(), idioma_do_windows().starts_with("pt"));
                 janela::iniciar(w);
             }
             Ok(())
@@ -98,10 +121,12 @@ fn main() {
             load_state,
             save_state,
             show_window,
+            idioma_do_windows,
+            nomear_janela,
             atualizacao::app_version,
             atualizacao::app_update_check,
             atualizacao::app_update_install
         ])
         .run(contexto)
-        .expect("falha ao iniciar Hunt Showdown - Towers");
+        .expect("falha ao iniciar o programa");
 }
