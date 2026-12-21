@@ -1,0 +1,102 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+//! Hunt Showdown - Towers: um único EXE com a interface inteira embutida.
+//! O progresso fica em %LOCALAPPDATA%\HuntShowdownTowers\estado.json e a janela em janela.json.
+//! Na primeira vez, importa o arquivo do rastreador antigo
+//! (%LOCALAPPDATA%\HuntTowerTracker\hunt_tracker_estado.json).
+
+mod atualizacao;
+mod janela;
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use tauri::Manager;
+
+fn local_appdata() -> PathBuf {
+    std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("AppData").join("Local")))
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+/// Pasta dos dados. HUNT_TOWERS_DATA_DIR troca a pasta (testes isolados).
+pub fn data_dir() -> PathBuf {
+    std::env::var_os("HUNT_TOWERS_DATA_DIR").map(PathBuf::from).unwrap_or_else(|| local_appdata().join("HuntShowdownTowers"))
+}
+
+pub fn escrever(p: &Path, texto: &str) -> Result<(), String> {
+    if let Some(dir) = p.parent() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let tmp = p.with_extension("json.tmp");
+    fs::write(&tmp, texto.as_bytes()).map_err(|e| e.to_string())?;
+    fs::rename(&tmp, p).map_err(|e| e.to_string())
+}
+
+fn valid(s: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(s).map(|v| v.is_object()).unwrap_or(false)
+}
+
+#[tauri::command]
+fn load_state() -> String {
+    if let Ok(s) = fs::read_to_string(data_dir().join("estado.json")) {
+        if valid(&s) {
+            return s;
+        }
+    }
+    if std::env::var_os("HUNT_TOWERS_DATA_DIR").is_none() {
+        if let Ok(s) = fs::read_to_string(local_appdata().join("HuntTowerTracker").join("hunt_tracker_estado.json")) {
+            if valid(&s) {
+                return s;
+            }
+        }
+    }
+    "{}".into()
+}
+
+#[tauri::command]
+fn save_state(json: String) -> Result<(), String> {
+    if !valid(&json) {
+        return Err("estado inválido".into());
+    }
+    escrever(&data_dir().join("estado.json"), &json)
+}
+
+#[tauri::command]
+fn show_window(window: tauri::WebviewWindow) {
+    // Os testes automáticos rodam o EXE real sem nunca tirar o foco de um jogo.
+    if std::env::var_os("HUNT_TOWERS_HIDDEN").is_some() {
+        return;
+    }
+    let _ = window.show();
+    let _ = window.set_focus();
+}
+
+fn main() {
+    atualizacao::depois_de_atualizar();
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }))
+        .setup(|app| {
+            if let Some(w) = app.get_webview_window("main") {
+                janela::iniciar(w);
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            load_state,
+            save_state,
+            show_window,
+            atualizacao::app_version,
+            atualizacao::app_update_check,
+            atualizacao::app_update_install
+        ])
+        .run(tauri::generate_context!())
+        .expect("falha ao iniciar Hunt Showdown - Towers");
+}

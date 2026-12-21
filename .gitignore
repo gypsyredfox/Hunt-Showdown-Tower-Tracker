@@ -1,0 +1,19 @@
+# pessoal: nunca vai para o GitHub
+.env
+.env.*
+!.env.example
+.notas/
+HANDOFF*.md
+*.log
+
+# gerado ao compilar
+/target/
+/gen/
+*.exe
+*.exe.old
+*.exe.new
+__pycache__/
+
+# imagens do jogo (vêm dentro do EXE de cada versão)
+/ui/img/*
+!/ui/img/app_icon.png
