@@ -69,7 +69,11 @@ What is on each map:
 - **Ice-blue square with a present:** a gift you have not picked up.
 - **Green with a check mark:** done. Towers stay round and gifts stay square, so you can still tell them apart.
 
-Click a marker when you pass by it in the game. Clicked by mistake? Click it again and it goes back. Hover over a marker to see its number and whether it is done.
+Click a marker when you pass by it in the game. Clicked by mistake? Click it again and it goes back. Hover over a marker to see a real in-game photo of the spot, its number and whether it is done.
+
+![In-game photo of a gift spot](docs/prints/en/07-photo.jpg)
+
+Three towers don't have a photo yet: Lawson Delta 5 and DeSalle 12 and 18. If you have one, [send it in an issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues).
 
 When everything on screen is done, a **Map cleared** stamp appears in the corner.
 
@@ -211,7 +215,7 @@ To build it, you need [Rust](https://rustup.rs/) and the Microsoft C++ build too
 cargo build --release
 ```
 
-The game images (maps, logo and background) belong to Crytek and are not in this repository, so a build made from it opens without them. The released file has everything.
+The game images (maps, logo, background and photos of the spots) belong to Crytek and are not in this repository, so a build made from it opens without them. The released file has everything.
 
 **To add or fix a language,** edit `ui/js/idiomas.js`. Each language is one block with the same keys.
 

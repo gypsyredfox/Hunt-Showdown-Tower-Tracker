@@ -69,7 +69,11 @@ O que tem em cada mapa:
 - **Quadrado azul-gelo com um presente:** presente que você ainda não pegou.
 - **Verde com um certo:** já foi. A torre continua redonda e o presente continua quadrado, então dá para distinguir os dois.
 
-Clique no marcador quando passar por ele no jogo. Clicou sem querer? Clique de novo e ele volta. Passe o mouse por cima para ver o número do ponto e se ele já foi marcado.
+Clique no marcador quando passar por ele no jogo. Clicou sem querer? Clique de novo e ele volta. Passe o mouse por cima para ver uma foto real do lugar no jogo, o número do ponto e se ele já foi marcado.
+
+![Foto do lugar de um presente no jogo](docs/prints/pt/07-photo.jpg)
+
+Três torres ainda não têm foto: Lawson Delta 5 e DeSalle 12 e 18. Se você tiver uma, [mande em uma issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues).
 
 Quando tudo o que está na tela foi marcado, aparece o carimbo **Mapa limpo** no canto.
 
@@ -211,7 +215,7 @@ Para compilar, você precisa do [Rust](https://rustup.rs/) e das ferramentas de 
 cargo build --release
 ```
 
-As imagens do jogo (mapas, logo e fundo) são da Crytek e não estão neste repositório, então o programa compilado a partir dele abre sem elas. O arquivo publicado tem tudo.
+As imagens do jogo (mapas, logo, fundo e fotos dos lugares) são da Crytek e não estão neste repositório, então o programa compilado a partir dele abre sem elas. O arquivo publicado tem tudo.
 
 **Para adicionar ou corrigir um idioma,** edite `ui/js/idiomas.js`. Cada idioma é um bloco com as mesmas chaves.
 

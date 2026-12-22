@@ -4,6 +4,7 @@ const IDIOMAS = {
   "pt-BR": { nome: "Português (Brasil)", bandeira: "br", t: {
     idioma: "Idioma", titulo: "Torres", sub: "Marque por onde você já passou",
     torre: "Torre", presente: "Presente", visitada: "visitada", coletado: "coletado", clique: "clique para marcar",
+    semFoto: "Ainda sem foto deste lugar",
     filtros: "Filtros", principal: "Principal", torres: "Torres", evento: "Evento", presentes: "Presentes",
     limpo: "Mapa limpo", contador: "Contador", itens: "Itens coletados",
     tecla: "Pressione <kbd>ESPAÇO</kbd> para somar", toque: "Toque em <kbd>+1</kbd> para somar",
@@ -16,6 +17,7 @@ const IDIOMAS = {
   en: { nome: "English", bandeira: "us", t: {
     idioma: "Language", titulo: "Tower Tracker", sub: "Mark the towers you've cleared",
     torre: "Tower", presente: "Gift", visitada: "cleared", coletado: "collected", clique: "click to mark",
+    semFoto: "No photo of this spot yet",
     filtros: "Filters", principal: "Main", torres: "Towers", evento: "Event", presentes: "Gifts",
     limpo: "Map cleared", contador: "Counter", itens: "Items collected",
     tecla: "Press <kbd>SPACE</kbd> to add one", toque: "Tap <kbd>+1</kbd> to add one",
@@ -28,6 +30,7 @@ const IDIOMAS = {
   fr: { nome: "Français", bandeira: "fr", t: {
     idioma: "Langue", titulo: "Tower Tracker", sub: "Cochez les tours déjà visitées",
     torre: "Tour", presente: "Cadeau", visitada: "visitée", coletado: "récupéré", clique: "cliquez pour cocher",
+    semFoto: "Pas encore de photo de cet endroit",
     filtros: "Filtres", principal: "Général", torres: "Tours", evento: "Événement", presentes: "Cadeaux",
     limpo: "Carte terminée", contador: "Compteur", itens: "Objets récupérés",
     tecla: "<kbd>ESPACE</kbd> pour ajouter 1", toque: "Touchez <kbd>+1</kbd> pour ajouter 1",
@@ -40,6 +43,7 @@ const IDIOMAS = {
   de: { nome: "Deutsch", bandeira: "de", t: {
     idioma: "Sprache", titulo: "Tower Tracker", sub: "Besuchte Türme abhaken",
     torre: "Turm", presente: "Geschenk", visitada: "besucht", coletado: "eingesammelt", clique: "zum Abhaken klicken",
+    semFoto: "Von hier gibt es noch kein Foto",
     filtros: "Filter", principal: "Standard", torres: "Türme", evento: "Event", presentes: "Geschenke",
     limpo: "Karte erledigt", contador: "Zähler", itens: "Gesammelte Items",
     tecla: "<kbd>LEERTASTE</kbd> zählt hoch", toque: "<kbd>+1</kbd> antippen zum Hochzählen",
@@ -52,6 +56,7 @@ const IDIOMAS = {
   it: { nome: "Italiano", bandeira: "it", t: {
     idioma: "Lingua", titulo: "Tower Tracker", sub: "Segna le torri già visitate",
     torre: "Torre", presente: "Regalo", visitada: "visitata", coletado: "preso", clique: "clicca per segnare",
+    semFoto: "Di questo posto non c’è ancora una foto",
     filtros: "Filtri", principal: "Base", torres: "Torri", evento: "Evento", presentes: "Regali",
     limpo: "Mappa completata", contador: "Contatore", itens: "Oggetti raccolti",
     tecla: "Premi <kbd>SPAZIO</kbd> per aggiungere 1", toque: "Tocca <kbd>+1</kbd> per aggiungere 1",
@@ -64,6 +69,7 @@ const IDIOMAS = {
   ja: { nome: "日本語", bandeira: "jp", t: {
     idioma: "言語", titulo: "Tower Tracker", sub: "回ったタワーをチェック",
     torre: "タワー", presente: "プレゼント", visitada: "確認済み", coletado: "入手済み", clique: "クリックでチェック",
+    semFoto: "この場所の写真はまだありません",
     filtros: "フィルター", principal: "基本", torres: "タワー", evento: "イベント", presentes: "プレゼント",
     limpo: "マップ完了", contador: "カウンター", itens: "入手アイテム数",
     tecla: "<kbd>スペース</kbd>キーで +1", toque: "<kbd>+1</kbd> をタップで加算",
@@ -76,6 +82,7 @@ const IDIOMAS = {
   ko: { nome: "한국어", bandeira: "kr", t: {
     idioma: "언어", titulo: "Tower Tracker", sub: "들른 타워를 체크하세요",
     torre: "타워", presente: "선물", visitada: "확인함", coletado: "획득함", clique: "클릭해서 체크",
+    semFoto: "이 장소의 사진은 아직 없습니다",
     filtros: "필터", principal: "기본", torres: "타워", evento: "이벤트", presentes: "선물",
     limpo: "맵 완료", contador: "카운터", itens: "획득한 아이템",
     tecla: "<kbd>스페이스</kbd> 키를 누르면 +1", toque: "<kbd>+1</kbd> 버튼을 누르면 추가",
@@ -88,6 +95,7 @@ const IDIOMAS = {
   pl: { nome: "Polski", bandeira: "pl", t: {
     idioma: "Język", titulo: "Tower Tracker", sub: "Odhaczaj sprawdzone wieże",
     torre: "Wieża", presente: "Prezent", visitada: "sprawdzona", coletado: "zebrany", clique: "kliknij, by odhaczyć",
+    semFoto: "Nie ma jeszcze zdjęcia tego miejsca",
     filtros: "Filtry", principal: "Główne", torres: "Wieże", evento: "Event", presentes: "Prezenty",
     limpo: "Mapa ukończona", contador: "Licznik", itens: "Zebrane przedmioty",
     tecla: "<kbd>SPACJA</kbd> dodaje 1", toque: "Dotknij <kbd>+1</kbd>, aby dodać",
@@ -100,6 +108,7 @@ const IDIOMAS = {
   ru: { nome: "Русский", bandeira: "ru", t: {
     idioma: "Язык", titulo: "Tower Tracker", sub: "Отмечайте проверенные вышки",
     torre: "Вышка", presente: "Подарок", visitada: "проверена", coletado: "собран", clique: "нажмите, чтобы отметить",
+    semFoto: "Фото этого места пока нет",
     filtros: "Фильтры", principal: "Основное", torres: "Вышки", evento: "Событие", presentes: "Подарки",
     limpo: "Карта пройдена", contador: "Счётчик", itens: "Собрано предметов",
     tecla: "<kbd>ПРОБЕЛ</kbd> добавляет 1", toque: "Нажмите <kbd>+1</kbd>, чтобы добавить",
@@ -112,6 +121,7 @@ const IDIOMAS = {
   "zh-Hans": { nome: "简体中文", bandeira: "cn", t: {
     idioma: "语言", titulo: "Tower Tracker", sub: "标记搜过的塔楼",
     torre: "塔楼", presente: "礼物", visitada: "已搜过", coletado: "已拿到", clique: "点击标记",
+    semFoto: "这个地点暂时没有照片",
     filtros: "筛选", principal: "常规", torres: "塔楼", evento: "活动", presentes: "礼物",
     limpo: "本图已清空", contador: "计数器", itens: "已收集物品",
     tecla: "按<kbd>空格键</kbd>加 1", toque: "点按 <kbd>+1</kbd> 增加",
@@ -124,6 +134,7 @@ const IDIOMAS = {
   es: { nome: "Español", bandeira: "es", t: {
     idioma: "Idioma", titulo: "Tower Tracker", sub: "Marca las torres que ya has visitado",
     torre: "Torre", presente: "Regalo", visitada: "visitada", coletado: "recogido", clique: "haz clic para marcar",
+    semFoto: "Aún no hay foto de este sitio",
     filtros: "Filtros", principal: "Principal", torres: "Torres", evento: "Evento", presentes: "Regalos",
     limpo: "Mapa completado", contador: "Contador", itens: "Objetos recogidos",
     tecla: "Pulsa <kbd>ESPACIO</kbd> para sumar 1", toque: "Toca <kbd>+1</kbd> para sumar",
@@ -136,6 +147,7 @@ const IDIOMAS = {
   "zh-Hant": { nome: "繁體中文", bandeira: "tw", t: {
     idioma: "語言", titulo: "Tower Tracker", sub: "標記搜過的塔樓",
     torre: "塔樓", presente: "禮物", visitada: "已搜過", coletado: "已拿到", clique: "點擊標記",
+    semFoto: "這個地點暫時沒有照片",
     filtros: "篩選", principal: "一般", torres: "塔樓", evento: "活動", presentes: "禮物",
     limpo: "本圖已清空", contador: "計數器", itens: "已收集物品",
     tecla: "按<kbd>空白鍵</kbd>加 1", toque: "點一下 <kbd>+1</kbd> 增加",
@@ -148,6 +160,7 @@ const IDIOMAS = {
   tr: { nome: "Türkçe", bandeira: "tr", t: {
     idioma: "Dil", titulo: "Tower Tracker", sub: "Uğradığın kuleleri işaretle",
     torre: "Kule", presente: "Hediye", visitada: "bakıldı", coletado: "alındı", clique: "işaretlemek için tıkla",
+    semFoto: "Buranın fotoğrafı henüz yok",
     filtros: "Filtreler", principal: "Genel", torres: "Kuleler", evento: "Etkinlik", presentes: "Hediyeler",
     limpo: "Harita tamam", contador: "Sayaç", itens: "Toplanan eşya",
     tecla: "<kbd>BOŞLUK</kbd> tuşu 1 ekler", toque: "Eklemek için <kbd>+1</kbd> düğmesine dokun",
@@ -160,6 +173,7 @@ const IDIOMAS = {
   uk: { nome: "Українська", bandeira: "ua", t: {
     idioma: "Мова", titulo: "Tower Tracker", sub: "Позначайте перевірені вежі",
     torre: "Вежа", presente: "Подарунок", visitada: "перевірено", coletado: "зібрано", clique: "натисніть, щоб позначити",
+    semFoto: "Фото цього місця поки немає",
     filtros: "Фільтри", principal: "Основне", torres: "Вежі", evento: "Подія", presentes: "Подарунки",
     limpo: "Мапу пройдено", contador: "Лічильник", itens: "Зібрано предметів",
     tecla: "<kbd>ПРОБІЛ</kbd> додає 1", toque: "Торкніться <kbd>+1</kbd>, щоб додати",

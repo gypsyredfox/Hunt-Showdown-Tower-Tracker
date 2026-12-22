@@ -152,6 +152,8 @@ function select(k) {
     $("nomes").appendChild(e);
   }
   drawDots(); fit(); resetZoom(false); panel(); save();
+  // as fotos do mapa aberto já ficam prontas para aparecer na hora
+  setTimeout(() => { if (current === k) for (const c of LISTA) CAMADAS[c].pontos(k).forEach((_, i) => { const f = foto(k, c, i); if (f) new Image().src = f; }); }, 400);
 }
 function drawDots() {
   const wrap = $("dots"); wrap.innerHTML = "";
@@ -178,17 +180,24 @@ function toggle(c, i, b) {
   b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
   tip(c, i, b); panel(); save();
 }
+/** Foto do lugar no jogo; null nas torres que ainda não têm. */
+const foto = (k, c, i) => c === "principal" && (MAPS[k].semFoto || []).includes(i + 1) ? null
+  : `fotos/${k}_${c === "evento" ? "p" : "t"}${String(i + 1).padStart(2, "0")}.webp`;
 function tip(c, i, b) {
-  const tp = $("tip"), on = state[c][current].visited.has(i);
+  const tp = $("tip"), on = state[c][current].visited.has(i), f = foto(current, c, i);
   const sr = $("stage").getBoundingClientRect(), br = b.getBoundingClientRect();
-  tp.innerHTML = `${t(CAMADAS[c].nome)} ${i + 1} <i>· ${t(on ? CAMADAS[c].feito : "clique")}</i>`;
-  const half = tp.offsetWidth / 2, x = br.left + br.width / 2 - sr.left;
+  const topo = Math.max(EMPE.matches ? document.querySelector("header").getBoundingClientRect().bottom : 0, 0) + 6, livreA = br.top - topo - 14, livreB = innerHeight - br.bottom - 20;
+  // a foto ocupa o que couber no lado com mais espaço, até 460 px de largura
+  const larg = Math.round(Math.max(200, Math.min(460, sr.width - 24, (Math.max(livreA, livreB) - 38) * 16 / 9)));
+  tp.style.setProperty("--foto", larg + "px");
+  tp.innerHTML = (f ? `<img src="${f}" alt="">` : "") + `<span>${t(CAMADAS[c].nome)} ${i + 1} <i>· ${t(on ? CAMADAS[c].feito : "clique")}</i></span>` + (f ? "" : `<small>${t("semFoto")}</small>`);
+  const half = tp.offsetWidth / 2, alt = tp.offsetHeight, x = br.left + br.width / 2 - sr.left;
   tp.style.left = Math.max(half, Math.min(sr.width - half, x)) + "px";
-  const emBaixo = br.top - sr.top < 50;
-  tp.style.top = (br.top - sr.top + (emBaixo ? br.height + 56 : 0)) + "px";
+  const cima = livreA >= alt || livreA >= livreB;
+  tp.style.top = (cima ? br.top - 12 - alt : br.bottom + 12) - sr.top + "px";
   tp.classList.add("show");
   clearTimeout(tipT);
-  if (COARSE) tipT = setTimeout(() => tp.classList.remove("show"), 1600);
+  if (COARSE) tipT = setTimeout(() => tp.classList.remove("show"), f ? 3500 : 1600);
 }
 function panel() {
   let feitos = 0, total = 0;

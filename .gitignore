@@ -17,3 +17,6 @@ __pycache__/
 # imagens do jogo (vêm dentro do EXE de cada versão)
 /ui/img/*
 !/ui/img/app_icon.png
+
+# fotos dos lugares no jogo (vêm dentro do EXE de cada versão)
+/ui/fotos/
