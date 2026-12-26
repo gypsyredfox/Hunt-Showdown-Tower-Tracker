@@ -7,6 +7,7 @@
 
 mod atualizacao;
 mod janela;
+mod leve;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -67,10 +68,12 @@ fn save_state(json: String) -> Result<(), String> {
 fn show_window(window: tauri::WebviewWindow) {
     // Os testes automáticos rodam o EXE real sem nunca tirar o foco de um jogo.
     if std::env::var_os("HUNT_TOWERS_HIDDEN").is_some() {
+        leve::pronta();
         return;
     }
     let _ = window.show();
     let _ = window.set_focus();
+    leve::pronta();
 }
 
 /// Idioma de exibição do Windows ("pt-BR", "ja-JP"...). HUNT_TOWERS_LANG troca a resposta nos testes.
@@ -113,6 +116,7 @@ fn main() {
         .setup(|app| {
             if let Some(w) = app.get_webview_window("main") {
                 nomear_janela(w.clone(), idioma_do_windows().starts_with("pt"));
+                leve::iniciar(&w);
                 janela::iniciar(w);
             }
             Ok(())
@@ -123,6 +127,7 @@ fn main() {
             show_window,
             idioma_do_windows,
             nomear_janela,
+            leve::mouse_em_cima,
             atualizacao::app_version,
             atualizacao::app_update_check,
             atualizacao::app_update_install

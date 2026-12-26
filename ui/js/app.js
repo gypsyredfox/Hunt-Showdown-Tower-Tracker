@@ -109,7 +109,6 @@ function brushClip(el, seed) {
   p.push(`${rnd() * 2}% 50%`);
   el.style.clipPath = `polygon(${p.join(",")})`;
 }
-const HALO = r => `<circle class="halo" cx="20" cy="20" r="${r}" fill="none" stroke="#d7263d" stroke-width="2"/>`;
 // Presente: quadrado azul-gelo, para não se confundir com o círculo vermelho das torres.
 const QUADRO = a => `<rect x="3.5" y="3.5" width="33" height="33" rx="7" ${a}/>`;
 const GIFT = QUADRO('fill="rgba(10,24,34,.88)" stroke="#6cc8f2" stroke-width="3"') + `
@@ -120,8 +119,13 @@ const CERTO = `<path d="M12.5 20.5 L18 26 L28 14.5" fill="none" stroke="#f2f7ee"
 const ON = `<circle cx="20" cy="20" r="15" fill="#3f6b33" stroke="#8cc46c" stroke-width="3"/>` + CERTO;
 const FEITO = { principal: ON, evento: QUADRO('fill="#3f6b33" stroke="#8cc46c" stroke-width="3"') + CERTO };
 const SVG = {
-  principal: HALO(15) + `<circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/>`,
-  evento: QUADRO('class="halo" fill="none" stroke="#6cc8f2" stroke-width="2"') + GIFT,
+  principal: `<circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/>`,
+  evento: GIFT,
+};
+// a onda que pulsa fica num desenho à parte: a placa de vídeo a amplia sem redesenhar o ponto
+const ONDA = {
+  principal: `<circle cx="20" cy="20" r="15" fill="none" stroke="#d7263d" stroke-width="2"/>`,
+  evento: QUADRO('fill="none" stroke="#6cc8f2" stroke-width="2"'),
 };
 
 function buildTabs() {
@@ -142,7 +146,7 @@ function select(k) {
     b.classList.toggle("active", on);
     if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
   }
-  $("mapimg").src = MAPS[k].file;
+  $("mapimg").src = $("mapfundo").src = MAPS[k].file;
   $("nomes").innerHTML = "";
   for (const [txt, x, y, destaque] of MAPS[k].nomes) {
     const e = document.createElement("span");
@@ -156,7 +160,7 @@ function select(k) {
   setTimeout(() => { if (current === k) for (const c of LISTA) CAMADAS[c].pontos(k).forEach((_, i) => { const f = foto(k, c, i); if (f) new Image().src = f; }); }, 400);
 }
 function drawDots() {
-  const wrap = $("dots"); wrap.innerHTML = "";
+  const wrap = $("dots"); wrap.innerHTML = ""; pecas = null;
   $("tip").classList.remove("show");
   for (const c of ativas()) CAMADAS[c].pontos(current).forEach(([x, y], i) => {
     const on = state[c][current].visited.has(i), b = document.createElement("button");
@@ -164,7 +168,7 @@ function drawDots() {
     b.dataset.camada = c; b.dataset.i = i;
     b.style.left = x / MAP_SIZE * 100 + "%"; b.style.top = y / MAP_SIZE * 100 + "%";
     b.setAttribute("aria-label", `${t(CAMADAS[c].nome)} ${i + 1}`);
-    b.innerHTML = `<svg viewBox="0 0 40 40">${on ? FEITO[c] : SVG[c]}</svg>`;
+    b.innerHTML = `<i class="onda"><svg class="halo" viewBox="0 0 40 40">${ONDA[c]}</svg></i><svg viewBox="0 0 40 40">${on ? FEITO[c] : SVG[c]}</svg>`;
     b.addEventListener("click", () => { toggle(c, i, b); b.blur(); });
     b.addEventListener("mouseenter", () => tip(c, i, b));
     b.addEventListener("mouseleave", () => $("tip").classList.remove("show"));
@@ -176,7 +180,7 @@ function toggle(c, i, b) {
   v.has(i) ? v.delete(i) : v.add(i);
   const on = v.has(i);
   b.classList.toggle("on", on);
-  b.querySelector("svg").innerHTML = on ? FEITO[c] : SVG[c];
+  b.querySelector(":scope > svg").innerHTML = on ? FEITO[c] : SVG[c];
   b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
   tip(c, i, b); panel(); save();
 }
@@ -245,27 +249,75 @@ function fit() {
 
 // ---------- zoom ----------
 const Z = { z: 1, x: 0, y: 0, max: 5 };
-function applyZoom(animate) {
+// Parado, o mapa fica desenhado no tamanho exato (assenta). Em movimento, o que já está desenhado vira
+// camadas na placa de vídeo que só são deslocadas e ampliadas (pinta): nada é redesenhado a cada quadro.
+const R = { lado: 0, z: 1, d: 0, n: 0 };        // como está desenhado agora
+const P = { z: 1, x: 0, y: 0 };                 // o que está na tela, a caminho de Z
+let pecas = null, zPintado = 0, laco = 0, fimT = 0, segurando = false;
+const cresce = z => Math.pow(z, .35);
+// marcadores e nomes crescem devagar: com zoom, sobra espaço entre eles
+const tamPonto = z => Math.max(COARSE ? 26 : 17, Math.min(44, lado * .034)) * Math.min(1.35, cresce(z));
+const tamNome = z => Math.max(9.5, Math.min(26, lado * .0215)) * cresce(z);
+function assenta() {
   const m = $("map");
+  cancelAnimationFrame(laco); clearTimeout(fimT); laco = fimT = 0;
+  $("vp").classList.remove("movendo");
+  if (pecas) for (const p of pecas) p.e.style.transform = "";
+  pecas = null;
+  P.z = Z.z; P.x = Z.x; P.y = Z.y;
+  R.lado = lado; R.z = Z.z; R.d = Math.round(tamPonto(Z.z)); R.n = +tamNome(Z.z).toFixed(1);
+  m.style.width = m.style.height = lado * Z.z + "px";
+  m.style.transform = `translate(${Math.round(Z.x)}px, ${Math.round(Z.y)}px)`;
+  const f = $("mapfundo"), lf = MAP_SIZE / (window.devicePixelRatio || 1);   // sempre com os 2048 px, em qualquer zoom
+  f.style.width = f.style.height = lf + "px"; f.style.transform = `scale(${lado * Z.z / lf})`;
+  m.style.setProperty("--d", R.d + "px");
+  m.style.setProperty("--n", R.n + "px");
+}
+function pinta() {
+  if (!pecas) {
+    $("vp").classList.add("movendo");
+    pecas = [...document.querySelectorAll("#nomes .nome, #dots .dot")].map(e => ({ e, nome: e.classList.contains("nome") }));
+    zPintado = 0;
+  }
+  const r = P.z / R.z;
+  $("map").style.transform = `translate(${P.x}px, ${P.y}px) scale(${r})`;
+  if (zPintado === P.z) return;   // só arrastou
+  zPintado = P.z;
+  const d = tamPonto(P.z) / R.d / r, n = tamNome(P.z) / R.n / r;
+  for (const p of pecas) p.e.style.transform = `translate(-50%, -50%) scale(${p.nome ? n : d})`;
+}
+/** modo: vazio = na hora; "gesto" = segue o dedo ou o mouse; "roda" = desliza até lá; true = animação curta. */
+function applyZoom(modo) {
   Z.z = Math.min(Z.max, Math.max(1, Z.z));
   const min = lado - lado * Z.z;
   Z.x = Math.min(0, Math.max(min, Z.x)); Z.y = Math.min(0, Math.max(min, Z.y));
-  m.classList.toggle("anim", !!animate);
-  m.style.width = m.style.height = lado * Z.z + "px";
-  m.style.transform = `translate(${Math.round(Z.x)}px, ${Math.round(Z.y)}px)`;
-  // marcadores e nomes crescem devagar: com zoom, sobra espaço entre eles
-  const g = Math.pow(Z.z, .35);
-  m.style.setProperty("--d", Math.round(Math.max(COARSE ? 26 : 17, Math.min(44, lado * .034)) * Math.min(1.35, g)) + "px");
-  m.style.setProperty("--n", (Math.max(9.5, Math.min(26, lado * .0215)) * g).toFixed(1) + "px");
   $("vp").classList.toggle("zoomed", Z.z > 1.01);
   $("tip").classList.remove("show");
+  if (!modo || lado !== R.lado) return assenta();
+  clearTimeout(fimT); fimT = 0;
+  cancelAnimationFrame(laco);
+  const de = { ...P }, t0 = performance.now();
+  let antes = t0;
+  const passo = t => {
+    let f = 1;
+    if (modo === "roda") { f = 1 - Math.exp(-Math.max(0, Math.min(50, t - antes)) / 45); antes = t; }
+    else if (modo === true) { const u = Math.min(1, Math.max(0, (t - t0) / 200)); f = 1 - Math.pow(1 - u, 3); }
+    const o = modo === "roda" ? P : de;
+    for (const k of ["z", "x", "y"]) P[k] = o[k] + (Z[k] - o[k]) * f;
+    if (Math.abs(P.z - Z.z) < .001 && Math.abs(P.x - Z.x) + Math.abs(P.y - Z.y) < .3) { P.z = Z.z; P.x = Z.x; P.y = Z.y; }
+    pinta();
+    if (P.z !== Z.z || P.x !== Z.x || P.y !== Z.y) laco = requestAnimationFrame(passo);
+    else { laco = 0; fimT = setTimeout(pousa, 140); }
+  };
+  laco = requestAnimationFrame(passo);
 }
-function zoomAt(cx, cy, nz, animate) {   // o ponto do mapa sob (cx, cy) fica parado
+function pousa() { segurando ? fimT = setTimeout(pousa, 140) : assenta(); }
+function zoomAt(cx, cy, nz, modo) {   // o ponto do mapa sob (cx, cy) fica parado
   nz = Math.min(Z.max, Math.max(1, nz));
   Z.x = cx - (cx - Z.x) * (nz / Z.z); Z.y = cy - (cy - Z.y) * (nz / Z.z);
-  Z.z = nz; applyZoom(animate);
+  Z.z = nz; applyZoom(modo);
 }
-function resetZoom(animate) { Z.z = 1; Z.x = Z.y = 0; applyZoom(animate); }
+function resetZoom(modo) { Z.z = 1; Z.x = Z.y = 0; applyZoom(modo); }
 (function zoomGestures() {
   const vp = $("vp"), pts = new Map();
   let start = null, moved = false, lastTap = { t: 0, x: 0, y: 0 };
@@ -280,7 +332,7 @@ function resetZoom(animate) { Z.z = 1; Z.x = Z.y = 0; applyZoom(animate); }
     } else start = null;
   };
   vp.addEventListener("pointerdown", e => {
-    pts.set(e.pointerId, local(e));
+    pts.set(e.pointerId, local(e)); segurando = true;
     if (pts.size === 1) moved = false;
     begin();
   });
@@ -295,17 +347,17 @@ function resetZoom(animate) { Z.z = 1; Z.x = Z.y = 0; applyZoom(animate); }
       Z.z = nz;
       Z.x = mid.x - (start.mid.x - start.x) * (nz / start.z);
       Z.y = mid.y - (start.mid.y - start.y) * (nz / start.z);
-      moved = true; applyZoom(false);
+      moved = true; applyZoom("gesto");
     } else if (!start.pinch && Z.z > 1.01) {
       const dx = p[0].x - start.px, dy = p[0].y - start.py;
       if (Math.abs(p[0].x - start.ox) + Math.abs(p[0].y - start.oy) > 6) { moved = true; vp.classList.add("dragging"); }
-      if (moved) { Z.x = start.x + dx; Z.y = start.y + dy; applyZoom(false); }
+      if (moved) { Z.x = start.x + dx; Z.y = start.y + dy; applyZoom("gesto"); }
     } else if (Math.abs(p[0].x - start.ox) + Math.abs(p[0].y - start.oy) > 6) moved = true;
   });
   const end = e => {
     if (!pts.has(e.pointerId)) return;
     const at = pts.get(e.pointerId);
-    pts.delete(e.pointerId);
+    pts.delete(e.pointerId); segurando = pts.size > 0;
     vp.classList.remove("dragging");
     if (pts.size === 0 && !moved && e.type === "pointerup" && !e.target.closest(".dot")) {
       const now = Date.now();   // double tap / double click on the map: zoom in there, or back out
@@ -323,7 +375,7 @@ function resetZoom(animate) { Z.z = 1; Z.x = Z.y = 0; applyZoom(animate); }
   vp.addEventListener("wheel", e => {
     e.preventDefault();
     const p = local(e);
-    zoomAt(p.x, p.y, Z.z * (e.deltaY < 0 ? 1.25 : 1 / 1.25), false);
+    zoomAt(p.x, p.y, Z.z * (e.deltaY < 0 ? 1.25 : 1 / 1.25), "roda");
   }, { passive: false });
 })();
 
@@ -389,6 +441,17 @@ if (T) T.event.listen("atualizacao-progresso", ({ payload: p }) => {
   $("upd-bar").style.width = f * 100 + "%";
   $("upd-txt").textContent = f >= 1 ? t("instalando") : t("baixandoN", { n: Math.round(f * 100) });
 });
+
+// ---------- em segundo plano (jogando) não gasta nada ----------
+// Sem foco e sem o mouse em cima, a onda dos pontos para e o Windows deixa o programa por último na fila.
+// Quem sabe do foco é o Windows (src/leve.rs); a página só conta se o mouse está em cima.
+if (T) {
+  T.event.listen("em-uso", ({ payload: sim }) => document.documentElement.classList.toggle("quieto", !sim));
+  let dentro = false;
+  const mouse = sim => { if (sim !== dentro) { dentro = sim; invoke("mouse_em_cima", { sim }).catch(() => {}); } };
+  document.documentElement.addEventListener("mouseenter", () => mouse(true));
+  document.documentElement.addEventListener("mouseleave", () => mouse(false));
+}
 
 // ---------- início ----------
 if (window.ResizeObserver) new ResizeObserver(() => lado && fit()).observe($("stage").parentElement);

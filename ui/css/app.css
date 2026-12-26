@@ -125,10 +125,15 @@ main { min-height: 0; display: grid; grid-template-columns: 188px minmax(0, 1fr)
 .vp { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: pan-y; cursor: default; }
 .vp.zoomed { touch-action: none; cursor: grab; }
 .vp.dragging { cursor: grabbing; }
-/* o zoom muda o tamanho do mapa (não usa scale), então o navegador redesenha a imagem de 2048 px em cada nível */
-.map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.map.anim { transition: width .2s ease, height .2s ease, transform .2s ease; }
-.map img.base { display: block; width: 100%; height: 100%; }
+/* parado, o mapa tem o tamanho exato e a imagem de 2048 px é desenhada nítida em cada nível; em movimento, viram camadas (ver pinta) */
+.map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+.map img.base { position: relative; display: block; width: 100%; height: 100%; }
+/* cobre o que a camada nítida ainda não desenhou ao afastar o mapa */
+.map img.fundo { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: none; }
+.movendo .map img.fundo { display: block; }
+.movendo .map, .movendo .map img, .movendo .nome, .movendo .dot { will-change: transform; }
+/* programa em segundo plano: nada se mexe */
+.quieto .dot .halo { animation: none; opacity: 0; }
 .vp .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
   background: radial-gradient(120% 120% at 50% 50%, transparent 66%, rgba(10,8,6,.34) 100%); }
 .nome { position: absolute; transform: translate(-50%, -50%); white-space: pre; pointer-events: none; font-weight: 700;
@@ -144,16 +149,18 @@ main { min-height: 0; display: grid; grid-template-columns: 188px minmax(0, 1fr)
 .dot {
   position: absolute; transform: translate(-50%, -50%); width: var(--d); height: var(--d);
   border: 0; background: none; cursor: pointer; padding: 0;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.85));
 }
+.dot svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,.85)); }
 .dot.gift { width: calc(var(--d) * 1.3); height: calc(var(--d) * 1.3); }
-.dot svg { width: 100%; height: 100%; overflow: visible; display: block; transition: transform .15s ease; }
-.dot:hover svg, .dot:focus-visible svg { transform: scale(1.18); }
+.dot svg { position: relative; width: 100%; height: 100%; overflow: visible; display: block; }
+.dot > svg, .onda { transition: transform .15s ease; }
+.onda { position: absolute; inset: 0; pointer-events: none; }
+.dot:hover > svg, .dot:hover .onda, .dot:focus-visible > svg, .dot:focus-visible .onda { transform: scale(1.18); }
 .dot:focus-visible { outline: none; }
-.dot .halo { transform-origin: 20px 20px; animation: pulse 2.4s ease-out infinite; }
-.dot.on .halo { display: none; }
+.dot .halo { animation: pulse 2.4s ease-out infinite; }
+.dot.on .onda { display: none; }
 @keyframes pulse { 0% { opacity: .75; transform: scale(.85); } 70%, 100% { opacity: 0; transform: scale(1.7); } }
-.dot.flash svg { animation: pop .35s ease; }
+.dot.flash > svg, .dot.flash .onda { animation: pop .35s ease; }
 @keyframes pop { 0% { transform: scale(1.45); } 100% { transform: scale(1); } }
 
 .tip { position: absolute; z-index: 5; pointer-events: none; white-space: nowrap;
@@ -355,3 +362,4 @@ kbd { font: inherit; font-size: 12px; letter-spacing: .22em; color: var(--ink);
 ::-webkit-scrollbar-thumb { background: #3a4147; border: 2px solid #0c1013; }
 ::-webkit-scrollbar-thumb:hover { background: var(--wine); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .onda { display: none; } }

@@ -3,10 +3,11 @@
 //! O tamanho escolhido pelo usuário é lembrado separadamente para cada monitor.
 
 use std::collections::BTreeMap;
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
+use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 struct Ret {
@@ -97,18 +98,42 @@ pub fn iniciar(w: WebviewWindow) {
     if salvo["max"].as_bool() == Some(true) {
         let _ = w.maximize();
     }
-    std::thread::spawn(move || vigiar(w, tamanhos));
+    let (avisa, avisos) = std::sync::mpsc::channel();
+    w.on_window_event(move |e| {
+        if matches!(e, WindowEvent::Moved(_) | WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
+            let _ = avisa.send(());
+        }
+    });
+    std::thread::spawn(move || vigiar(w, tamanhos, avisos));
 }
 
 /// Acompanha a janela: troca de monitor, tela girada e tamanho escolhido pelo usuário.
-fn vigiar(w: WebviewWindow, mut tamanhos: BTreeMap<String, (i32, i32)>) {
+/// Dorme até a janela se mexer; sem isso, só confere a cada 5 s se a tela mudou de resolução ou de posição.
+fn vigiar(w: WebviewWindow, mut tamanhos: BTreeMap<String, (i32, i32)>, avisos: Receiver<()>) {
     let mut monitor = w.current_monitor().ok().flatten().map(|m| (chave(&m), area(&m)));
     let mut antes = atual(&w);
     let mut era_max = w.is_maximized().unwrap_or(false);
     let mut gravado = String::new();
+    let mut calma = 0; // voltas seguidas sem nada mudar
     loop {
-        std::thread::sleep(Duration::from_millis(250));
-        if arrastando() || w.is_minimized().unwrap_or(true) {
+        if calma < 3 {
+            std::thread::sleep(Duration::from_millis(250));
+            if avisos.try_iter().count() > 0 {
+                calma = 0;
+            }
+        } else {
+            match avisos.recv_timeout(Duration::from_secs(5)) {
+                Ok(()) => calma = 0,
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => return,
+            }
+        }
+        if arrastando() {
+            calma = 0;
+            continue;
+        }
+        calma += 1;
+        if w.is_minimized().unwrap_or(true) {
             continue;
         }
         let Ok(Some(m)) = w.current_monitor() else { continue };
@@ -121,6 +146,7 @@ fn vigiar(w: WebviewWindow, mut tamanhos: BTreeMap<String, (i32, i32)>) {
             monitor = Some((k, a));
             era_max = false;
             antes = atual(&w);
+            calma = 0;
             continue;
         }
         monitor = Some((k.clone(), a));
