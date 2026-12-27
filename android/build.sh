@@ -19,7 +19,7 @@ apksigner() { if [ -n "$WIN" ]; then "$JAVA" -jar "$BT/lib/apksigner.jar" "$@"; 
 
 # Same version as the desktop app. APK_REV counts APK-only fixes: 1.3.0 rev 2 -> 1.3.0.2, code 103002.
 # Raise it on every APK handed out; back to 1 when the desktop version changes.
-APK_REV="${APK_REV:-2}"
+APK_REV="${APK_REV:-1}"
 VERSION_NAME="$(grep -m1 '^version' ../Cargo.toml 2>/dev/null | cut -d'"' -f2)"
 [ -n "$VERSION_NAME" ] || { echo "version not found in ../Cargo.toml"; exit 1; }
 IFS=. read -r A B C <<<"$VERSION_NAME"; VERSION_CODE=$(((A*10000+B*100+C)*10+APK_REV)); VERSION_NAME="$VERSION_NAME.$APK_REV"

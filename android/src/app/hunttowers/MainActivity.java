@@ -1,6 +1,8 @@
 package app.hunttowers;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
@@ -107,6 +109,16 @@ public class MainActivity extends Activity {
         private final Activity tela;
         private final WebView web;
         Bridge(File dir, Activity tela, WebView web) { this.dir = dir; this.tela = tela; this.web = web; }
+
+        /** The author's Discord profile, in the Discord app or the browser. */
+        @JavascriptInterface
+        public void abrirDiscord() {
+            try {
+                tela.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.com/users/1316535684051370056")));
+            } catch (Exception e) {
+                android.util.Log.w("HuntTowers", "discord", e);   // no browser at all
+            }
+        }
 
         @JavascriptInterface
         public boolean podeInstalar() {

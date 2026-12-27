@@ -34,8 +34,15 @@ def words(env):
     return [w.strip() for w in env.get("PERSONAL_WORDS", "").split(",") if w.strip()]
 
 
+# Endereços que o autor quis publicar e que contêm um trecho procurado. Só o texto exato passa.
+PUBLICOS = ["https://discord.com/users/1316535684051370056"]
+
+
 def scan(data: bytes, ws):
     low = data.lower()
+    for p in PUBLICOS:
+        for enc in (p.encode("utf-8"), p.encode("utf-16-le")):
+            low = low.replace(enc, b"\n")
     found = []
     for w in ws:
         for enc in (w.lower().encode("utf-8"), w.lower().encode("utf-16-le")):

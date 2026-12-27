@@ -169,6 +169,8 @@ def main():
     run(["git", "config", "user.email", env_file["GIT_AUTHOR_EMAIL"]])
     run(["git", "add", "-A"])
     run(["git", "commit", "-q", "-m", f"Hunt Showdown: Tower Tracker {ver}{' (Android)' if so_apk else ''}\n\n{pt}"], check=False)
+    if run(["git", "diff", "--cached", "--quiet"], check=False):
+        sys.exit("o commit foi recusado (veja o aviso acima); nada foi enviado")
     log = subprocess.run(["git", "log", "--format=%an%n%ae%n%cn%n%B"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout
     if re.search(r"(?i)co-authored-by|generated with", log):
         sys.exit("algum commit cita um coautor; nada foi enviado")

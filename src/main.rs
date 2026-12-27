@@ -92,6 +92,25 @@ fn idioma_do_windows() -> String {
     String::from_utf16_lossy(&b[..(n - 1).max(0) as usize])
 }
 
+/// Perfil do autor no Discord, no navegador padrão. Nos testes escondidos, só devolve o endereço.
+#[tauri::command]
+async fn abrir_discord() -> Result<String, String> {
+    const PERFIL: &str = "https://discord.com/users/1316535684051370056";
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(janela: isize, acao: *const u16, alvo: *const u16, args: *const u16, pasta: *const u16, mostrar: i32) -> isize;
+    }
+    if std::env::var_os("HUNT_TOWERS_HIDDEN").is_none() {
+        let w = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let (acao, alvo) = (w("open"), w(PERFIL));
+        let r = unsafe { ShellExecuteW(0, acao.as_ptr(), alvo.as_ptr(), std::ptr::null(), std::ptr::null(), 1) };
+        if r <= 32 {
+            return Err(format!("ShellExecute {r}"));
+        }
+    }
+    Ok(PERFIL.into())
+}
+
 /// O nome do programa é "Torres" em português e "Tower Tracker" nos outros idiomas.
 #[tauri::command]
 fn nomear_janela(window: tauri::WebviewWindow, portugues: bool) {
@@ -127,6 +146,7 @@ fn main() {
             show_window,
             idioma_do_windows,
             nomear_janela,
+            abrir_discord,
             leve::mouse_em_cima,
             atualizacao::app_version,
             atualizacao::app_update_check,

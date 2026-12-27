@@ -465,6 +465,13 @@ function esperarAndroid(r) {
 }
 window.falhaAtualizacao = cancelou => { $("upd-erro").textContent = t(cancelou ? "confirme" : "erro"); $("upd-erro").classList.add("show"); $("upd-txt").textContent = t("tentar"); };
 
+// Perfil do autor no Discord: abre no navegador (ou no app do Discord, no celular). O endereço fica no próprio programa.
+$("discord").addEventListener("click", () => {
+  if (HB && HB.abrirDiscord) HB.abrirDiscord();
+  else invoke("abrir_discord").catch(() => {});
+  $("discord").blur();
+});
+
 // ---------- em segundo plano (jogando) não gasta nada ----------
 // Sem foco e sem o mouse em cima, a onda dos pontos para e o Windows deixa o programa por último na fila.
 // Quem sabe do foco é o Windows (src/leve.rs); a página só conta se o mouse está em cima.

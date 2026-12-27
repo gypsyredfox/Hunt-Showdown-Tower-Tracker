@@ -117,3 +117,7 @@ header::after, .card::before, .frame::before, .vp .vignette { display: none; }
 
 /* ---------- rodapé ---------- */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { main { padding-bottom: 17px; } footer { height: 17px; font-size: 11px; } }
+/* no celular o dedo precisa de mais espaço */
+#discord svg { width: 1.45em; height: 1.45em; }
+#discord::after { inset: -2px -6px; }
+@media (max-aspect-ratio: 1/1) { #discord svg { width: 22px; height: 22px; } #discord::after { inset: -8px -10px; } }
