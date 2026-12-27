@@ -5,10 +5,16 @@ const invoke = (c, a) => {
   if (T) return T.core.invoke(c, a);
   try {
     if (c === "load_state") return Promise.resolve((HB ? HB.load() : localStorage.getItem("ht")) || "{}");
+    if (HB && HB.atualizacao && c === "app_update_check") return pedirAoAndroid("check");
+    if (HB && HB.atualizacao && c === "app_update_install") return pedirAoAndroid("install");
     if (c === "save_state") { HB ? HB.save(a.json) : localStorage.setItem("ht", a.json); return Promise.resolve(); }
   } catch (e) { return Promise.resolve("{}"); }
   return Promise.reject(new Error("indisponível"));
 };
+// app Android: procura, baixa e instala a versão nova (android/src); a resposta volta por respostaAtualizacao
+const ATUALIZA = !!T || !!(HB && HB.atualizacao), pedidos = {};
+const pedirAoAndroid = p => new Promise((sim, nao) => { pedidos[p] = [sim, nao]; HB.atualizacao(p); });
+window.respostaAtualizacao = (p, ok, v) => { const r = pedidos[p]; delete pedidos[p]; if (r) r[ok ? 0 : 1](v); };
 const $ = id => document.getElementById(id);
 const COARSE = matchMedia("(pointer: coarse)").matches;
 const EMPE = matchMedia("(max-width: 900px), (max-aspect-ratio: 1/1)");   // mesmo corte do CSS
@@ -405,7 +411,7 @@ addEventListener("contextmenu", e => e.preventDefault());
 
 // ---------- atualização obrigatória ----------
 async function procurarAtualizacao() {
-  if (!T || bloqueado()) return;
+  if (!ATUALIZA || bloqueado()) return;
   try { update = await invoke("app_update_check"); } catch (e) { setTimeout(procurarAtualizacao, 5 * 60 * 1000); return; }   // sem internet: segue normal e tenta de novo
   if (!update.pendente) { update = null; return; }
   notasDaVersao();
@@ -430,17 +436,30 @@ $("upd-btn").addEventListener("click", async () => {
   const b = $("upd-btn"), txt = $("upd-txt"), erro = $("upd-erro");
   b.disabled = true; erro.classList.remove("show"); $("upd").classList.add("baixando"); txt.textContent = t("baixando");
   window.flushSave();
-  try { await invoke("app_update_install"); txt.textContent = t("reiniciando"); }
-  catch (e) {
+  try {
+    const r = await invoke("app_update_install");
+    if (HB) return esperarAndroid(r);
+    txt.textContent = t("reiniciando");
+  } catch (e) {
     erro.textContent = t("erro") + (lingua === "pt-BR" ? " (" + e + ")" : ""); erro.classList.add("show");
     $("upd").classList.remove("baixando"); $("upd-bar").style.width = "0"; b.disabled = false; txt.textContent = t("tentar");
   }
 });
-if (T) T.event.listen("atualizacao-progresso", ({ payload: p }) => {
+window.progressoAtualizacao = p => {
   const f = p.total ? p.baixado / p.total : 0;
   $("upd-bar").style.width = f * 100 + "%";
   $("upd-txt").textContent = f >= 1 ? t("instalando") : t("baixandoN", { n: Math.round(f * 100) });
-});
+};
+if (T) T.event.listen("atualizacao-progresso", e => progressoAtualizacao(e.payload));
+
+// Android: quem instala é o sistema, depois de a pessoa confirmar.
+function esperarAndroid(r) {
+  const b = $("upd-btn"), erro = $("upd-erro");
+  erro.textContent = t(r === "permissao" ? "permita" : "confirme"); erro.classList.add("show");
+  $("upd").classList.remove("baixando"); $("upd-bar").style.width = "0";
+  b.disabled = false; $("upd-txt").textContent = t("agora");
+}
+window.falhaAtualizacao = cancelou => { $("upd-erro").textContent = t(cancelou ? "confirme" : "erro"); $("upd-erro").classList.add("show"); $("upd-txt").textContent = t("tentar"); };
 
 // ---------- em segundo plano (jogando) não gasta nada ----------
 // Sem foco e sem o mouse em cima, a onda dos pontos para e o Windows deixa o programa por último na fila.

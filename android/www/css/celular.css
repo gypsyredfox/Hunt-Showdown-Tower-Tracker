@@ -1,0 +1,119 @@
+/* Só no APK, carregado depois de app.css. */
+
+/* celular em pé: logo e idioma numa linha, os quatro mapas à vista, filtros lado a lado */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  header { flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px 0; }
+  .brand { gap: 10px; min-width: 0; }
+  .brand .logo { height: 36px; }
+  .brand .sep, .brand .title small { display: none; }
+  .brand .title b { font-size: 16px; letter-spacing: .12em; white-space: nowrap; }
+  #lingua-btn { padding: 6px 9px 5px; font-size: 14px; }
+  .lista { max-height: calc(100vh - 70px); }
+  nav { margin: 0 -10px; padding: 0 4px 6px; width: calc(100% + 20px); gap: 0; overflow: visible; }
+  .tab { flex: 1 1 0; min-width: 0; padding: 7px 3px 6px; font-size: 12px; line-height: 1.15; letter-spacing: .04em; white-space: normal; }
+  .tab .count { font-size: 11px; letter-spacing: .08em; }
+  main { gap: 10px; padding: 8px 8px 16px; }
+  .filters h2 { display: none; }
+  .card.filters { flex-wrap: nowrap; gap: 8px; padding: 7px; }
+  .flt { flex: 1 1 0; min-width: 0; gap: 8px; padding: 7px 8px 6px; }
+  .flt b { font-size: 12.5px; letter-spacing: .03em; }
+  .flt svg { width: 20px; height: 20px; }
+}
+
+/* celular deitado: mapa no meio com a altura toda, filtros de um lado e painel do outro */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  header { gap: 10px; padding: 4px 10px; }
+  .brand .logo { height: 30px; margin: 0; }
+  .brand .sep, .brand .title { display: none; }
+  nav { margin: 0 auto; gap: 2px; }
+  .tab, .tab:lang(en) { padding: 5px 8px 4px; font-size: 12px; letter-spacing: .04em; }
+  .tab .count { margin-top: 0; font-size: 10.5px; letter-spacing: .06em; }
+  #lingua-btn { padding: 5px 8px 4px; font-size: 13px; }
+  .lista { max-height: calc(100vh - 56px); }
+  main { grid-template-columns: 136px minmax(0, 1fr) 190px; gap: 8px; padding: 6px 8px; }
+  .filters h2 { display: none; }
+  .card.filters { padding: 7px; }
+  .flt { gap: 7px; padding: 8px 6px 7px; margin-top: 0; }
+  .flt + .flt { margin-top: 7px; }
+  .flt b { font-size: 11.5px !important; letter-spacing: 0 !important; }
+  .flt small { font-size: 12px; }
+  .flt svg { width: 18px; height: 18px; }
+  .flt .box { width: 18px; height: 18px; }
+  aside { gap: 8px; }
+  .card { padding: 10px 12px 12px; }
+  .card h2 { font-size: 12px; letter-spacing: .14em; gap: 7px; }
+  .card h2 img { height: 16px; }
+  .big { font-size: 40px; margin: 4px 0 0; }
+  .sub { font-size: 11px; letter-spacing: .1em; }
+  .hint { display: none; }
+  .plus { margin-top: 8px; padding: 8px 8px 6px; font-size: 19px; }
+  .row { margin-top: 8px; } .row .lbl { font-size: 13.5px; } .row .val { font-size: 21px; } .row .val small { font-size: 15px; }
+  .bar { height: 6px; margin-top: 5px; }
+  .reset { margin-top: 12px; padding: 10px 6px 8px; font-size: 13px; letter-spacing: .08em; }
+  .howto { font-size: 13px !important; }
+  .cleared span { font-size: 13px; padding: 6px 12px 4px; border-width: 2px; }
+}
+@media (max-height: 520px) and (min-width: 700px) and (min-aspect-ratio: 1/1) { main { grid-template-columns: 158px minmax(0, 1fr) 196px; } }
+/* telas pequenas: o texto do filtro fica com o espaço do ícone */
+@media (max-height: 520px) and (max-width: 699px) and (min-aspect-ratio: 1/1) { .flt svg, #lingua-btn span { display: none; } .tab { padding: 5px 5px 4px; } }
+@media (max-width: 340px) { .flt svg { display: none; } }
+
+/* ---------- mapa leve (ver mapa.js) ---------- */
+.vp { contain: strict; }
+#map { will-change: transform; }
+#map img.base { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#mapimg { will-change: transform, opacity !important; }
+.nome, .dot { left: 0; top: 0; will-change: transform; }
+.vp.anim #map, .vp.anim #map img.base, .vp.anim .nome, .vp.anim .dot { transition: transform .2s ease; }
+.dot svg { filter: none; }
+/* a onda pulsando em cada ponto e a textura sobre a tela obrigavam a redesenhar tudo sem parar */
+.dot .onda { display: none; }
+.grain { display: none; }
+
+/* ---------- resto da tela leve: cores lisas no lugar de fotos de fundo, sombras e misturas ---------- */
+.backdrop { background: linear-gradient(#11161a, #0c1013); }
+header { background: #0e1215 !important; }
+header::after, .card::before, .frame::before, .vp .vignette { display: none; }
+.card { background: #15191d; box-shadow: none; }
+.frame { background: #2b2722; box-shadow: 0 0 0 1px #000; }
+.brand .logo { filter: none; }
+.nome { text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.big { text-shadow: none; }
+.lista, .plus .brush { box-shadow: none; }
+.tab .brush, .tab, .flt, .flt b, .flt svg, .dot svg, .bar i, .cleared { transition: none; }
+
+/* ---------- barra de zoom (ver barra.js) ---------- */
+.zoom { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 12px; touch-action: none; cursor: pointer;
+  background: #15191d; border: 1px solid var(--line); contain: layout paint; }
+.zoom img { pointer-events: none; }
+.zoom .luneta { height: 30px; flex: none; }
+.zoom output { contain: strict; height: 24px; line-height: 25px; flex: none; width: 40px; text-align: right; font-size: 18px; color: #fff; font-variant-numeric: lining-nums tabular-nums; }
+.trilho { position: relative; flex: 1; min-width: 0; height: 100%; margin: 0 6px 0 14px; outline: none; }
+/* pincelada escura que se enche de sangue */
+.risco, .corte { position: absolute; left: -8px; right: -8px; top: 50%; height: 12px; margin-top: -6px; background: #343b41; }
+.corte { overflow: hidden; background: none; will-change: transform; }
+.corte .risco { inset: 0; margin: 0; background: linear-gradient(90deg, #5a1315, #b5161f 70%, #d7263d); will-change: transform; }
+/* graduação de mira telescópica */
+.marcas { position: absolute; left: 0; right: 0; top: 50%; height: 7px; margin-top: 11px; opacity: .45;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10%); border-right: 1px solid var(--ink); }
+.mira { position: absolute; left: -22px; top: 50%; width: 44px; height: 44px; margin-top: -22px; will-change: transform; }
+.mira::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #0c1013; }
+.mira img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zoom.segura { border-color: rgba(215,38,61,.75); }
+.zoom.anim .mira, .zoom.anim .corte, .zoom.anim .sangue { transition: transform .2s ease; }
+@media (min-aspect-ratio: 1/1) {
+  main { grid-template-rows: minmax(0, 1fr) auto; }
+  .card.filters, aside { grid-row: 1 / 3; }
+  .stage { grid-column: 2; grid-row: 1; }
+  .zoom { grid-column: 2; grid-row: 2; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  main { row-gap: 4px; }
+  .zoom { height: 42px; padding: 0 10px; gap: 8px; }
+  .zoom .luneta { height: 24px; }
+  .mira { width: 38px; height: 38px; margin-top: -19px; left: -19px; }
+  .marcas { margin-top: 9px; height: 5px; }
+}
+
+/* ---------- rodapé ---------- */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { main { padding-bottom: 17px; } footer { height: 17px; font-size: 11px; } }

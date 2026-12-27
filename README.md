@@ -4,7 +4,9 @@
 
 A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the four maps, plus the Christmas event gifts. You click the ones you have already been to, and you always know what is left.
 
-**[⬇ Download the latest version](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest)** · Windows 10 and 11 · one file, nothing to install
+**[⬇ Windows (.exe)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.exe)** · Windows 10 and 11 · one file, nothing to install
+
+**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 or newer · [how to install](#14-android-app)
 
 ![Tower Tracker on the DeSalle map, with towers and gifts](docs/prints/en/01-map.jpg)
 
@@ -23,7 +25,8 @@ A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the
 11. [Where your data is stored](#11-where-your-data-is-stored)
 12. [Keyboard and mouse](#12-keyboard-and-mouse)
 13. [Questions and problems](#13-questions-and-problems)
-14. [For developers](#14-for-developers)
+14. [Android app](#14-android-app)
+15. [For developers](#15-for-developers)
 
 ## 1. Download and first run
 
@@ -195,7 +198,29 @@ Check your connection and whether the program is in a folder where you can save 
 **A tower is missing or in the wrong place.**
 [Open an issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) with the map name and a picture of the spot. Only towers where items can be picked up are included.
 
-## 14. For developers
+## 14. Android app
+
+![The app on a phone: map, photo of a spot and zoom bar](docs/prints/android/en.jpg)
+
+The same maps, towers, gifts, photos and languages, with the screen arranged for phones and tablets, upright or sideways. It runs on Android 5 or newer.
+
+**To install:**
+
+1. On your phone, open the [latest version page](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest) and tap **`Hunt-Showdown-Towers.apk`** under **Assets**.
+2. Open the downloaded file. The first time, Android asks you to allow your browser or file manager to install apps: allow it and go back.
+3. Tap **Install**.
+
+**How to use it:**
+
+- **Tap** a tower or gift to mark it. Tap again to unmark it.
+- **Press and hold** to see the photo of the spot without marking it.
+- **Zoom** with the bar below the map, with two fingers or with a double tap. Drag to move around.
+
+**Updates** work like on Windows. When there is a new version, the app shows what changed and you tap **Update now**. The first time, Android asks you to allow the app to install updates; then confirm the installation. If the app closes, open it again. Your progress is kept.
+
+Progress is stored only on the phone and is not shared with the Windows program. The app uses the internet only to look for and download new versions.
+
+## 15. For developers
 
 The program is made with [Tauri 2](https://tauri.app/) (Rust) and plain HTML, CSS and JavaScript.
 
@@ -207,13 +232,22 @@ The program is made with [Tauri 2](https://tauri.app/) (Rust) and plain HTML, CS
 | `ui/js/dados.js` | Position of every tower, gift and compound name |
 | `ui/js/idiomas.js` | Text in all 14 languages |
 | `ui/js/app.js` | Map, markers, zoom, filters and menus |
-| `tools/release.py` | Builds and publishes a version |
+| `android/` | Android app: a small Java shell around the same `ui/`, plus the touch additions in `android/www` |
+| `tools/release.py` | Builds and publishes a version (Windows and Android) |
 
 To build it, you need [Rust](https://rustup.rs/) and the Microsoft C++ build tools:
 
 ```powershell
 cargo build --release
 ```
+
+The Android app needs a JDK 17 or newer and the Android SDK (build-tools 34, platform 34), and is built without Gradle:
+
+```bash
+bash android/build.sh
+```
+
+The signing key is not in this repository. The script creates a new one for your build, so your build cannot update the published app.
 
 The game images (maps, logo, background and photos of the spots) belong to Crytek and are not in this repository, so a build made from it opens without them. The released file has everything.
 

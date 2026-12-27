@@ -4,7 +4,9 @@
 
 Um mapa de apoio para **Hunt: Showdown 1896**. Ele mostra todas as Hunting Towers dos quatro mapas e também os presentes do evento de Natal. Você clica nos pontos por onde já passou e sempre sabe o que falta.
 
-**[⬇ Baixar a versão mais nova](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest)** · Windows 10 e 11 · um único arquivo, sem instalação
+**[⬇ Windows (.exe)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.exe)** · Windows 10 e 11 · um único arquivo, sem instalação
+
+**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 ou mais novo · [como instalar](#14-app-para-android)
 
 ![O programa no mapa DeSalle, com torres e presentes](docs/prints/pt/01-map.jpg)
 
@@ -23,7 +25,8 @@ Um mapa de apoio para **Hunt: Showdown 1896**. Ele mostra todas as Hunting Tower
 11. [Onde ficam os seus dados](#11-onde-ficam-os-seus-dados)
 12. [Teclado e mouse](#12-teclado-e-mouse)
 13. [Dúvidas e problemas](#13-dúvidas-e-problemas)
-14. [Para desenvolvedores](#14-para-desenvolvedores)
+14. [App para Android](#14-app-para-android)
+15. [Para desenvolvedores](#15-para-desenvolvedores)
 
 ## 1. Baixar e abrir pela primeira vez
 
@@ -195,7 +198,29 @@ Confira a internet e se o programa está em uma pasta onde você pode salvar arq
 **Falta uma torre, ou ela está no lugar errado.**
 [Abra uma issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) com o nome do mapa e uma imagem do lugar. Só entram torres em que dá para pegar itens.
 
-## 14. Para desenvolvedores
+## 14. App para Android
+
+![O app no celular: mapa, foto de um lugar e barra de zoom](docs/prints/android/pt.jpg)
+
+Os mesmos mapas, torres, presentes, fotos e idiomas, com a tela organizada para celular e tablet, em pé ou deitado. Funciona no Android 5 ou mais novo.
+
+**Para instalar:**
+
+1. No celular, abra a [página da versão mais nova](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest) e toque em **`Hunt-Showdown-Towers.apk`**, em **Assets**.
+2. Abra o arquivo baixado. Na primeira vez, o Android pede para você permitir que o navegador ou o gerenciador de arquivos instale apps: permita e volte.
+3. Toque em **Instalar**.
+
+**Como usar:**
+
+- **Toque** em uma torre ou presente para marcar. Toque de novo para desmarcar.
+- **Segure o dedo** para ver a foto do lugar sem marcar.
+- **Dê zoom** pela barra abaixo do mapa, com dois dedos ou com dois toques seguidos. Arraste para mover o mapa.
+
+**As atualizações** funcionam como no Windows. Quando sai uma versão nova, o app mostra o que mudou e você toca em **Atualizar agora**. Na primeira vez, o Android pede para permitir que o app instale atualizações; depois é só confirmar a instalação. Se o app fechar, abra de novo. Seu progresso continua salvo.
+
+O progresso fica só no celular e não é dividido com o programa do Windows. O app usa a internet apenas para procurar e baixar versões novas.
+
+## 15. Para desenvolvedores
 
 O programa é feito com [Tauri 2](https://tauri.app/) (Rust) e HTML, CSS e JavaScript puros.
 
@@ -207,13 +232,22 @@ O programa é feito com [Tauri 2](https://tauri.app/) (Rust) e HTML, CSS e JavaS
 | `ui/js/dados.js` | Posição de cada torre, presente e nome de compound |
 | `ui/js/idiomas.js` | Textos nos 14 idiomas |
 | `ui/js/app.js` | Mapa, marcadores, zoom, filtros e menus |
-| `tools/release.py` | Compila e publica uma versão |
+| `android/` | App Android: uma casca pequena em Java em volta da mesma `ui/`, mais os extras de toque em `android/www` |
+| `tools/release.py` | Compila e publica uma versão (Windows e Android) |
 
 Para compilar, você precisa do [Rust](https://rustup.rs/) e das ferramentas de C++ da Microsoft:
 
 ```powershell
 cargo build --release
 ```
+
+O app Android precisa de um JDK 17 ou mais novo e do Android SDK (build-tools 34, platform 34), e é compilado sem Gradle:
+
+```bash
+bash android/build.sh
+```
+
+A chave de assinatura não está neste repositório. O script cria outra para a sua compilação, então ela não serve para atualizar o app publicado.
 
 As imagens do jogo (mapas, logo, fundo e fotos dos lugares) são da Crytek e não estão neste repositório, então o programa compilado a partir dele abre sem elas. O arquivo publicado tem tudo.
 

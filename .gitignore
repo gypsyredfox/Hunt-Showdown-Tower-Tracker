@@ -20,3 +20,13 @@ __pycache__/
 
 # fotos dos lugares no jogo (vêm dentro do EXE de cada versão)
 /ui/fotos/
+
+# Android: a chave que assina o app e a senha dela nunca vão para o GitHub
+*.keystore
+*.jks
+/android/chave.txt
+/android/out/
+*.apk
+*.idsig
+# ícones do jogo usados na barra de zoom (vêm dentro do APK de cada versão)
+/android/www/img/
