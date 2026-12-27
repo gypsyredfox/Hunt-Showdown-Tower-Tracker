@@ -29,6 +29,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -107,6 +109,21 @@ def compilar_apk(ver, pt, traducoes, ws, dist, env_file):
     return [str(dist / n) for n in (APK, f"{APK}.sha256", "versao-android.json")]
 
 
+def esperar_download(url, sha):
+    """Ao trocar um arquivo de mesmo nome, o GitHub ainda entrega o antigo por um ou dois minutos."""
+    certos = 0
+    for _ in range(60):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                certos = certos + 1 if hashlib.sha256(r.read()).hexdigest() == sha else 0
+        except OSError:
+            certos = 0
+        if certos == 4:
+            return
+        time.sleep(5)
+    sys.exit("o GitHub ainda entrega o APK antigo; rode de novo em alguns minutos (o aviso aos apps não foi enviado)")
+
+
 def main():
     a = sys.argv[1:]
     so_apk = "--apk" in a
@@ -165,6 +182,8 @@ def main():
         if so_apk:
             # o APK vai antes do aviso: quem consultar no meio da troca não recebe um código que não confere
             for f in arquivos:
+                if f.endswith("versao-android.json"):
+                    esperar_download(f"https://github.com/{repo}/releases/download/v{ver}/{APK}", hashlib.sha256((dist / APK).read_bytes()).hexdigest())
                 run(["gh", "release", "upload", f"v{ver}", f, "-R", repo, "--clobber"])
         else:
             run(["git", "push", "-f", "origin", f"v{ver}"])
