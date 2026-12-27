@@ -448,13 +448,17 @@ $("upd-btn").addEventListener("click", async () => {
 window.progressoAtualizacao = p => {
   const f = p.total ? p.baixado / p.total : 0;
   $("upd-bar").style.width = f * 100 + "%";
+  if (HB && f >= 1) { $("upd-erro").textContent = t("confirme"); $("upd-erro").classList.add("show"); }   // o app fecha para o Android trocar os arquivos
   $("upd-txt").textContent = f >= 1 ? t("instalando") : t("baixandoN", { n: Math.round(f * 100) });
 };
 if (T) T.event.listen("atualizacao-progresso", e => progressoAtualizacao(e.payload));
 
 // Android: quem instala é o sistema, depois de a pessoa confirmar.
+let esperaPermissao = false;
+window.voltouAoApp = () => { if (esperaPermissao && HB.podeInstalar()) { esperaPermissao = false; $("upd-btn").click(); } };
 function esperarAndroid(r) {
   const b = $("upd-btn"), erro = $("upd-erro");
+  esperaPermissao = r === "permissao";
   erro.textContent = t(r === "permissao" ? "permita" : "confirme"); erro.classList.add("show");
   $("upd").classList.remove("baixando"); $("upd-bar").style.width = "0";
   b.disabled = false; $("upd-txt").textContent = t("agora");

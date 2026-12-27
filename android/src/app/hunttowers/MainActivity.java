@@ -70,6 +70,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // Back from Android's "install unknown apps" screen: the update goes on by itself.
+        if (web != null) web.evaluateJavascript("window.voltouAoApp&&voltouAoApp()", null);
+    }
+
+    @Override
     protected void onPause() {
         // The page saves 120 ms after each change; write anything still pending before the app goes away.
         if (web != null) web.evaluateJavascript("window.flushSave && window.flushSave()", null);
@@ -100,6 +107,11 @@ public class MainActivity extends Activity {
         private final Activity tela;
         private final WebView web;
         Bridge(File dir, Activity tela, WebView web) { this.dir = dir; this.tela = tela; this.web = web; }
+
+        @JavascriptInterface
+        public boolean podeInstalar() {
+            return Build.VERSION.SDK_INT < 26 || tela.getPackageManager().canRequestPackageInstalls();
+        }
 
         void js(String codigo) { web.post(new Js(this, codigo)); }
 
@@ -160,6 +172,7 @@ public class MainActivity extends Activity {
                 r = "install".equals(pedido) ? Atualizacao.instalar(b.tela, b) : Atualizacao.procurar(b.tela);
             } catch (Exception e) {
                 ok = false;
+                android.util.Log.w("HuntTowers", "update " + pedido, e);
                 r = JSONObject.quote(String.valueOf(e.getMessage()));
             }
             b.js("respostaAtualizacao(" + JSONObject.quote(pedido) + "," + ok + "," + r + ")");
