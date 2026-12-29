@@ -1,6 +1,6 @@
 [package]
 name = "hunt-towers"
-version = "1.5.0"
+version = "1.6.0"
 edition = "2021"
 description = "Hunt Showdown: Tower Tracker"
 

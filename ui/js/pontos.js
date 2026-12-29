@@ -12,6 +12,8 @@ const SVG = {
   principal: `<circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/>`,
   evento: GIFT,
 };
+/** Marcadores livres do mapa por cima do jogo, na ordem de IDIOMAS[...].t.marcas. Só coisas que o jogo não desenha no mapa. */
+const MARCAS = ["inimigo", "armadilha", "barril", "municao", "especial", "cura", "ferramentas", "armas", "traco", "dinheiro"];
 /** Foto do lugar no jogo; null nas torres que ainda não têm. */
 const foto = (k, c, i) => c === "principal" && (MAPS[k].semFoto || []).includes(i + 1) ? null
   : `fotos/${k}_${c === "evento" ? "p" : "t"}${String(i + 1).padStart(2, "0")}.webp`;

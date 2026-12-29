@@ -16,7 +16,7 @@ const Z = { z: 1, x: 0, y: 0, perdido: false, espera: false };   // x e y em fra
 let certo = { z: 1, x: 0, y: 0 }, giros = [], ultimo = 0, tUltimo = -1e9;   // último zoom confirmado e os giros desde então
 let q = { x: 0, y: 0, l: 1 }, u = 1, dpr = 1, altura = 0;
 
-let est = null, pecas = [], sobre = null;
+let est = null, pecas = [], sobre = null, naMao = null;   // naMao: marcador escolhido no painel
 const t = k => IDIOMAS[est.lingua].t[k];
 
 function medir() {
@@ -45,7 +45,15 @@ function desenhar() {
     e.innerHTML = `<svg viewBox="0 0 40 40">${on ? FEITO[c] : SVG[c]}</svg>`;
     e.ponto = { c, i }; w.appendChild(e); pecas.push({ e, x, y });
   });
-  $("mapas").querySelector("h2").textContent = t("mapas");
+  est.marcas[est.mapa].forEach(([m, x, y], i) => {
+    const e = document.createElement("div"); e.className = "dot marca"; e.innerHTML = `<img src="img/marcas/${m}.webp" alt="">`;
+    e.marca = { m, i }; w.appendChild(e); pecas.push({ e, x, y });
+  });
+  const mk = $("marcas"); mk.innerHTML = "";
+  for (const m of MARCAS) {
+    const b = document.createElement("button"); b.tipo = m; b.className = m === naMao ? "atual" : "";
+    b.innerHTML = `<img src="img/marcas/${m}.webp" alt="">`; mk.appendChild(b);
+  }
   $("aviso").textContent = t("realinhar"); $("limpar").textContent = t("resetar");
   const l = $("mapas").querySelector("div"); l.innerHTML = "";
   for (const k of ORDER) {
@@ -60,29 +68,50 @@ function desenhar() {
 }
 
 // ---------- mouse ----------
-const alvo = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest(".dot, #mapas button"); };
+const alvo = (x, y) => { const e = document.elementFromPoint(x, y); const a = e && e.closest(".dot, #canto button");
+  return a && a.ponto && naMao ? null : a; };   // com um marcador na mão, o clique em cima de uma torre coloca o marcador
 function apontar(x, y) {
   const e = alvo(x, y);
   if (e === sobre) return;
   if (sobre) sobre.classList.remove("sobre");
   sobre = e;
   if (e) e.classList.add("sobre");
-  e && e.ponto ? dica(e) : $("tip").classList.remove("show");
+  e && (e.ponto || e.marca || e.tipo) ? dica(e) : $("tip").classList.remove("show");
 }
+const nomeMarca = m => t("marcas")[MARCAS.indexOf(m)];
 function dica(e) {
-  const { c, i } = e.ponto, tp = $("tip"), f = foto(est.mapa, c, i), on = est.v[c][est.mapa].includes(i), r = e.getBoundingClientRect(), folga = 12 * u;
+  const tp = $("tip"), r = e.getBoundingClientRect(), folga = 12 * u;
+  if (!e.ponto) {
+    const m = e.tipo || e.marca.m;
+    tp.innerHTML = `<span>${nomeMarca(m)} <i>· ${t(e.tipo ? "colocar" : "tirar")}</i></span>`;
+    // a dica do painel abre para baixo, por cima do próprio painel, para não tapar os Traits do jogo
+    return mostrarDica(tp, r, folga, !!e.tipo);
+  }
+  const { c, i } = e.ponto, f = foto(est.mapa, c, i), on = est.v[c][est.mapa].includes(i);
   tp.innerHTML = (f ? `<img src="${f}" alt="">` : "") + `<span>${t(NOME[c][0])} ${i + 1} <i>· ${t(on ? NOME[c][1] : "clique")}</i></span>` + (f ? "" : `<small>${t("semFoto")}</small>`);
+  mostrarDica(tp, r, folga, false);
+}
+function mostrarDica(tp, r, folga, baixo) {
   const w = tp.offsetWidth, h = tp.offsetHeight;
   const x = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2));
-  const y = r.top - folga - h > 4 ? r.top - folga - h : r.bottom + folga;
+  const y = !baixo && r.top - folga - h > 4 ? r.top - folga - h : r.bottom + folga;
   tp.style.transform = `translate(${x}px, ${y}px)`;
   tp.classList.add("show");
 }
 function clicar(x, y) {
+  if (!est) return;
   const e = alvo(x, y);
-  if (!e || !est) return;
-  if (e.id === "limpar") {
+  if (!e) {
+    const px = (x - q.x) / q.l, py = (y - q.y) / q.l;
+    if (!naMao || px < 0 || py < 0 || px > 1 || py > 1 || Z.perdido || Z.espera) return;   // sem saber o lugar do mapa, não coloca
+    const no = v => Math.round(Math.min(1, Math.max(0, v)) * MAP_SIZE * 10) / 10, m = [naMao, no((px - Z.x) / Z.z), no((py - Z.y) / Z.z)];
+    est.marcas[est.mapa].push(m); EV.emitTo("main", "mapa-poe", { mapa: est.mapa, m });
+  } else if (e.tipo) naMao = naMao === e.tipo ? null : e.tipo;
+  else if (e.marca) {
+    est.marcas[est.mapa].splice(e.marca.i, 1); EV.emitTo("main", "mapa-tira", { mapa: est.mapa, i: e.marca.i });
+  } else if (e.id === "limpar") {
     for (const c of LISTA) if (est.filtros[c]) est.v[c][est.mapa] = [];   // como no programa: só o que está à vista
+    est.marcas[est.mapa] = [];
     EV.emitTo("main", "mapa-limpa", { mapa: est.mapa });
   } else if (e.mapa) {
     if (e.mapa === est.mapa) return;
@@ -243,7 +272,7 @@ EV.listen("mapa-abre", ({ payload: { h } }) => {
   }
   procurou = 0; puxa = null; Z.espera = false; posicionar(); aparecer(true);
 });
-EV.listen("mapa-fecha", () => { vez = 0; apontar(-1, -1); aparecer(false); });
+EV.listen("mapa-fecha", () => { vez = 0; apontar(-1, -1); aparecer(false); if (naMao) { naMao = null; desenhar(); } });
 EV.listen("mapa-estado", ({ payload }) => {
   const igual = est && JSON.stringify(est) === JSON.stringify(payload);
   est = payload;

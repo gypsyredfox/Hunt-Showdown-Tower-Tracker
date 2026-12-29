@@ -88,8 +88,6 @@ Bom saber:
 
 ### Seus marcadores
 
-*A partir da versão 1.6.0.*
-
 A fileira de ícones acima dos nomes dos mapas serve para anotar o que você viu na partida:
 
 Caçador inimigo · Armadilha · Barril explosivo · Munição · Munição especial · Cura · Caixa de ferramentas · Armas · Característica · Dinheiro
@@ -125,11 +123,11 @@ Tudo é salvo na hora. Você pode fechar o programa quando quiser e continuar de
 
 ## 5. Filtros
 
-**Principal** mostra as torres. **Evento** mostra os presentes de Natal. Ligue um, o outro ou os dois.
+**Torres** mostra as Hunting Towers. **Presentes** mostra os presentes do evento de Natal. Ligue um, o outro ou os dois.
 
-Os números das abas acompanham os filtros: só com **Evento** ligado, eles contam só os presentes. Desligar um filtro esconde os marcadores, sem apagar nada.
+Os números das abas acompanham os filtros: só com **Presentes** ligado, eles contam só os presentes. Desligar um filtro esconde os marcadores, sem apagar nada.
 
-![Só o filtro Evento ligado](docs/prints/pt/03-filter.jpg)
+![Só o filtro Presentes ligado](docs/prints/pt/03-filter.jpg)
 
 ## 6. Aproximar e mover o mapa
 
@@ -146,7 +144,7 @@ Os mapas têm 2048 × 2048 pixels e os nomes dos compounds são texto, por isso 
 Clique em **Resetar mapa**. Ele limpa só o mapa aberto, e só o que os filtros estão mostrando:
 
 - com os dois filtros ligados, limpa torres e presentes;
-- só com **Evento** ligado, limpa os presentes e mantém as torres.
+- só com **Presentes** ligado, limpa os presentes e mantém as torres.
 
 Os [marcadores que você colocou](#seus-marcadores) nesse mapa são sempre apagados.
 

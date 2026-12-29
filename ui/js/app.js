@@ -32,6 +32,7 @@ function traduzir() {
   if (update) notasDaVersao();
   if (!$("upd-btn").disabled) $("upd-txt").textContent = t("agora");
   if (lado) { drawDots(); fit(); }   // o cabeçalho pode mudar de altura
+  if ($("virada")) festejar();
 }
 function abrirIdiomas(abrir) {
   $("lingua").classList.toggle("aberta", abrir);
@@ -64,13 +65,16 @@ const LISTA = Object.keys(CAMADAS);
 const filtros = { principal: true, evento: true };
 const ativas = () => LISTA.filter(c => filtros[c]);
 
+// marcadores que a pessoa coloca no mapa por cima do jogo: { mapa: [[tipo, x, y]] }, em pontos da imagem do mapa
+let marcas = {};
 let state = {}, current = ORDER[0], tipT = 0;
 
 function fresh() {
-  const s = { principal: {}, evento: {} };
-  for (const k of ORDER) { s.principal[k] = { visited: new Set(), counter: 0 }; s.evento[k] = { visited: new Set() }; }
+  const s = { principal: {}, evento: {} }; marcas = Object.fromEntries(ORDER.map(k => [k, []]));
+  for (const k of ORDER) { s.principal[k] = { visited: new Set() }; s.evento[k] = { visited: new Set() }; }
   return s;
 }
+const marcaBoa = m => Array.isArray(m) && MARCAS.includes(m[0]) && [m[1], m[2]].every(v => Number.isFinite(v) && v >= 0 && v <= MAP_SIZE);
 const ints = (a, n) => new Set((Array.isArray(a) ? a : []).filter(i => Number.isInteger(i) && i >= 0 && i < n));
 function parse(json) {
   const s = fresh();
@@ -79,8 +83,8 @@ function parse(json) {
     for (const k of ORDER) {
       if (raw[k]) {
         s.principal[k].visited = ints(raw[k].visited, MAPS[k].torres.length);
-        s.principal[k].counter = Math.max(0, parseInt(raw[k].counter, 10) || 0);
       }
+      if (raw.marcas && Array.isArray(raw.marcas[k])) marcas[k] = raw.marcas[k].filter(marcaBoa);
       if (raw.evento && raw.evento[k]) s.evento[k].visited = ints(raw.evento[k].visited, MAPS[k].presentes.length);
     }
     if (ORDER.includes(raw.current)) current = raw.current;
@@ -93,10 +97,10 @@ let saveT = 0;
 function writeNow() {
   saveT = 0;
   // as chaves dos mapas mantêm o formato do rastreador antigo; o evento fica em "evento"
-  const out = { current, filtros, evento: {} }, srt = v => [...v].sort((a, b) => a - b);
+  const out = { current, filtros, evento: {}, marcas }, srt = v => [...v].sort((a, b) => a - b);
   if (escolhida) out.idioma = escolhida;
   for (const k of ORDER) {
-    out[k] = { visited: srt(state.principal[k].visited), counter: state.principal[k].counter };
+    out[k] = { visited: srt(state.principal[k].visited) };
     out.evento[k] = { visited: srt(state.evento[k].visited) };
   }
   invoke("save_state", { json: JSON.stringify(out) }).catch(() => {});
@@ -203,7 +207,6 @@ function panel() {
     el.querySelector(".bar").classList.toggle("full", v === n);
     if (filtros[c]) { feitos += v; total += n; }
   }
-  $("counter").textContent = state.principal[current].counter;
   $("vazio").hidden = total > 0;
   $("reset").hidden = total === 0;
   $("cleared").classList.toggle("show", total > 0 && feitos === total);
@@ -229,6 +232,8 @@ function fit() {
   l = Math.floor(Math.max(160, l));
   const f = $("frame");
   f.style.width = f.style.height = l + borda + "px";
+  stage.style.setProperty("--mapa", l + borda + "px");   // lugar dos desenhos de Ano Novo
+  stage.classList.toggle("justo", r.width - l - borda < 150);
   if (EMPE.matches) stage.style.height = l + borda + 14 + "px";
   if (lado) { Z.x *= l / lado; Z.y *= l / lado; }   // mantém o mesmo pedaço à vista
   lado = l;
@@ -370,25 +375,15 @@ function resetZoom(modo) { Z.z = 1; Z.x = Z.y = 0; applyZoom(modo); }
 })();
 
 
-// ---------- contador, filtros e reset ----------
+// ---------- filtros e reset ----------
 const bloqueado = () => $("upd").classList.contains("show");
-function addOne() {
-  if (bloqueado()) return;
-  state.principal[current].counter++;
-  const c = $("counter"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
-  panel(); save();
-}
-const isSpace = e => e.code === "Space" || e.key === " ";
-addEventListener("keydown", e => { if (isSpace(e) && !bloqueado()) { e.preventDefault(); if (!e.repeat) addOne(); } }, true);
-addEventListener("keyup", e => { if (isSpace(e) && !bloqueado()) e.preventDefault(); }, true);   // não aciona botão ou filtro em foco
-$("plus").addEventListener("click", () => { addOne(); $("plus").blur(); });
 for (const c of LISTA) $("f-" + c).addEventListener("change", e => {
   filtros[c] = e.target.checked; e.target.blur();
   drawDots(); panel(); save();
 });
 function limparMapa() {
   for (const c of ativas()) state[c][current].visited.clear();   // só o que está à vista
-  if (filtros.principal) state.principal[current].counter = 0;
+  marcas[current] = [];
   drawDots(); panel(); save();
 }
 $("reset").addEventListener("click", () => { limparMapa(); $("reset").blur(); });
@@ -475,7 +470,7 @@ const paraMapa = () => {
   if (!T || !lado) return;
   const v = {};
   for (const c of LISTA) { v[c] = {}; for (const k of ORDER) v[c][k] = [...state[c][k].visited]; }
-  T.event.emitTo("overlay", "mapa-estado", { mapa: current, filtros, lingua, v }).catch(() => {});
+  T.event.emitTo("overlay", "mapa-estado", { mapa: current, filtros, lingua, v, marcas }).catch(() => {});
 };
 if (T) {
   T.event.listen("mapa-pede", paraMapa);
@@ -486,15 +481,32 @@ if (T) {
     if (mapa === current) drawDots();
     panel(); save();
   });
+  T.event.listen("mapa-poe", ({ payload: { mapa, m } }) => { if (!bloqueado() && MAPS[mapa] && marcaBoa(m)) { marcas[mapa].push(m); save(); } });
+  T.event.listen("mapa-tira", ({ payload: { mapa, i } }) => { if (!bloqueado() && MAPS[mapa] && marcas[mapa][i]) { marcas[mapa].splice(i, 1); save(); } });
   T.event.listen("mapa-limpa", ({ payload: { mapa } }) => { if (!bloqueado() && mapa === current) limparMapa(); });
   T.event.listen("mapa-troca", ({ payload: { mapa } }) => { if (!bloqueado() && MAPS[mapa] && mapa !== current) select(mapa); });
 }
 
+// ---------- Ano Novo: desenhos parados na janela principal e a contagem embaixo da ajuda (26/12 a 6/1) ----------
+let viradaT = 0;
+function festejar() {
+  const h = new Date(), d = (h.getMonth() + 1) * 100 + h.getDate(), sim = d >= 1226 || d <= 106;
+  document.documentElement.classList.toggle("festa", sim);
+  if (!sim) { if ($("virada")) $("virada").remove(); return; }
+  if (!$("virada")) { const e = document.createElement("div"); e.id = "virada"; e.className = "card"; document.querySelector("aside").appendChild(e); }
+  let m = Math.ceil((new Date(h.getFullYear() + 1, 0, 1) - h) / 60000);
+  const un = (n, unit, unitDisplay) => new Intl.NumberFormat(lingua, { style: "unit", unit, unitDisplay }).format(n), dias = Math.floor(m / 1440);
+  $("virada").innerHTML = d <= 106 ? `<b>${t("anoNovo")}</b>`
+    : `<h2><img src="img/crosses.png" alt=""><span>${t("virada")}</span></h2><b>${[dias && un(dias, "day", "long"), un(Math.floor(m % 1440 / 60), "hour", "short"), un(m % 60, "minute", "short")].filter(Boolean).join(" · ")}</b><span>${t("boasFestas")}</span>`;
+  clearTimeout(viradaT); viradaT = setTimeout(festejar, 60000 - Date.now() % 60000 + 50);   // só muda uma vez por minuto
+}
+
 // ---------- início ----------
+if (T) festejar();
 if (window.ResizeObserver) new ResizeObserver(() => lado && fit()).observe($("stage").parentElement);
 addEventListener("resize", () => lado && fit());
 $("lg-on").innerHTML = ON; $("lg-gift").innerHTML = GIFT; $("ico-evento").innerHTML = GIFT;
-[...document.querySelectorAll(".reset .brush, .plus .brush")].forEach((e, i) => brushClip(e, 11 + i));
+[...document.querySelectorAll(".reset .brush")].forEach((e, i) => brushClip(e, 11 + i));
 buildTabs();
 montarIdiomas();
 invoke("load_state").catch(() => "{}").then(async json => {

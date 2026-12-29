@@ -88,8 +88,6 @@ Good to know:
 
 ### Your own markers
 
-*From version 1.6.0.*
-
 The row of icons above the map names lets you note what you saw in the match:
 
 Enemy hunter · Trap · Explosive barrel · Ammo · Special ammo · Healing · Toolbox · Weapons · Trait · Money
@@ -125,11 +123,11 @@ Everything is saved as you go. You can close the program at any time and continu
 
 ## 5. Filters
 
-**Main** shows the towers. **Event** shows the Christmas gifts. Turn on one, the other or both.
+**Towers** shows the Hunting Towers. **Gifts** shows the Christmas event gifts. Turn on one, the other or both.
 
-The numbers under the map tabs follow the filters: with only **Event** on, they count only gifts. Turning a filter off hides its markers without erasing anything.
+The numbers under the map tabs follow the filters: with only **Gifts** on, they count only gifts. Turning a filter off hides its markers without erasing anything.
 
-![Only the event filter turned on](docs/prints/en/03-filter.jpg)
+![Only the Gifts filter turned on](docs/prints/en/03-filter.jpg)
 
 ## 6. Zooming and moving the map
 
@@ -146,7 +144,7 @@ The maps are 2048 × 2048 pixels, and compound names are drawn as text, so they 
 Click **Reset map**. It clears only the open map, and only what the filters are showing:
 
 - with both filters on, towers and gifts are cleared;
-- with only **Event** on, only the gifts are cleared, and the towers stay as they are.
+- with only **Gifts** on, only the gifts are cleared, and the towers stay as they are.
 
 The [markers you placed](#your-own-markers) on that map are always cleared.
 

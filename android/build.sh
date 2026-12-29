@@ -38,7 +38,7 @@ sed -i '/new Image()\.src = /d' "$OUT/assets/www/js/app.js"
 ! grep -q 'new Image()' "$OUT/assets/www/js/app.js" || { echo "preload not removed"; exit 1; }
 # The map over the game exists only on the PC.
 rm -f "$OUT/assets/www/overlay.html" "$OUT/assets/www/js/overlay.js" "$OUT/assets/www/js/encaixe.js" "$OUT/assets/www/css/overlay.css"
-(cd "$OUT/assets/www/img" && rm -f bg_scene.jpg map_paper.jpg paper.jpg app_icon.png)
+(cd "$OUT/assets/www/img" && rm -f bg_scene.jpg map_paper.jpg paper.jpg app_icon.png && rm -rf marcas painel festa)
 sed -i -E 's#url\("\.\./img/(bg_scene|map_paper|paper)\.jpg"\)#none#' "$OUT/assets/www/css/app.css"
 
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"

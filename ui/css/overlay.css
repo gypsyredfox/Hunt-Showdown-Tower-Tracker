@@ -21,7 +21,12 @@ body.aberto { opacity: 1; }
 .dot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dot.sobre svg { transform: scale(1.18); }
 
-#tip { position: absolute; left: 0; top: 0; padding: calc(5 * var(--u)); background: rgba(12,16,19,.95); border: 1px solid rgba(218,226,228,.25);
+/* marcador livre: disco escuro com aro cor de osso, para não se confundir com torre (vermelha) nem presente (azul) */
+.dot.marca { --d: var(--dg); background: rgba(12,16,19,.86); border: max(1px, calc(2 * var(--u))) solid #d9cfa3; border-radius: 50%; padding: calc(4.5 * var(--u)); }
+.dot.marca img { display: block; width: 100%; height: 100%; }
+.dot.marca.sobre { border-color: #fff; background: #000; }
+
+#tip { position: absolute; z-index: 2; left: 0; top: 0; padding: calc(5 * var(--u)); background: rgba(12,16,19,.95); border: 1px solid rgba(218,226,228,.25);
   font-size: calc(20 * var(--u)); letter-spacing: .1em; text-transform: uppercase; text-align: center; white-space: nowrap; visibility: hidden; }
 #tip.show { visibility: visible; }
 #tip img { display: block; width: calc(460 * var(--u)); aspect-ratio: 16 / 9; object-fit: cover; background: #14181c; margin-bottom: calc(5 * var(--u)); }
@@ -32,13 +37,23 @@ body.aberto { opacity: 1; }
   background: rgba(12,16,19,.9); border: 1px solid rgba(218,226,228,.25); font-size: calc(28 * var(--u)); line-height: 1.25; text-align: center; text-wrap: balance; }
 
 /* mesma coluna dos painéis do jogo, embaixo dos Traits */
-#mapas { position: absolute; right: calc(55 * var(--u)); bottom: calc(14 * var(--u)); width: calc(558 * var(--u)); padding: calc(8 * var(--u)) calc(26 * var(--u)) calc(14 * var(--u));
-  background: rgba(5,6,7,.86); }
-#mapas h2 { font-weight: 400; font-size: calc(30 * var(--u)); line-height: 1.3; text-align: center; color: #f0f0ee; margin-bottom: calc(8 * var(--u)); }
+/* A pincelada preta fica só atrás dos marcadores e acaba antes dos mapas.
+   A coluna inteira cabe abaixo deles: com a maior legenda (10 linhas), os Traits terminam em 1125 de 1440. */
+#canto { position: absolute; right: calc(55 * var(--u)); bottom: calc(10 * var(--u)); width: calc(558 * var(--u)); }
+#canto::before { content: ""; position: absolute; left: calc(-4 * var(--u)); right: calc(-6 * var(--u)); top: calc(24 * var(--u)); bottom: calc(-8 * var(--u));
+  background: linear-gradient(rgba(5,6,7,.9), rgba(5,6,7,.8)); }
+#marcas { position: relative; display: flex; justify-content: space-between; height: calc(84 * var(--u)); padding: calc(11 * var(--u)) calc(20 * var(--u)) 0; }
+#marcas::before { content: ""; position: absolute; inset: calc(-6 * var(--u)) calc(-24 * var(--u)) calc(9 * var(--u)); background: url("../img/painel/topo.svg") 0 0 / 100% 100% no-repeat; }
+#mapas { position: relative; padding: 0 calc(20 * var(--u)) calc(10 * var(--u)); }
 #mapas div { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--u)); }
-#mapas button { font: inherit; font-size: calc(24 * var(--u)); line-height: 1.15; color: #aab4b6; background: rgba(218,226,228,.05); border: 1px solid rgba(218,226,228,.2);
-  padding: calc(8 * var(--u)) calc(6 * var(--u)) calc(7 * var(--u)); white-space: nowrap; }
+#canto button { position: relative; font: inherit; color: #aab4b6; background: rgba(218,226,228,.05); border: 1px solid rgba(218,226,228,.2); }
+#marcas button { width: calc(48 * var(--u)); height: calc(48 * var(--u)); padding: calc(5 * var(--u)); }
+#marcas img { display: block; width: 100%; height: 100%; opacity: .86; }
+#mapas button { font-size: calc(24 * var(--u)); line-height: 1.15; padding: calc(7 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); white-space: nowrap; }
 #mapas button small { display: block; font-size: calc(18 * var(--u)); opacity: .75; }
 #mapas #limpar { display: block; width: 100%; margin-top: calc(8 * var(--u)); color: #dae2e4; }
-#mapas button.sobre { border-color: rgba(218,226,228,.6); color: #fff; }
-#mapas button.atual { color: #fff; background: #7f1b1d; border-color: #d7263d; }
+#canto button.sobre { border-color: rgba(218,226,228,.6); color: #fff; }
+#canto button.sobre img, #canto button.atual img { opacity: 1; }
+#canto button.atual { color: #fff; background: #7f1b1d; border-color: #d7263d; }
+/* moldura branca áspera do selecionado, como no jogo */
+#canto button.atual::after { content: ""; position: absolute; inset: calc(-7 * var(--u)); border: calc(14 * var(--u)) solid transparent; border-image: url("../img/painel/moldura.svg") 56 / calc(14 * var(--u)) stretch; pointer-events: none; }
