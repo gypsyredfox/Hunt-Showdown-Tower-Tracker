@@ -8,3 +8,4 @@
 - **Crimson Text**: Sebastian Kosch, SIL Open Font License 1.1.
 - **Bandeiras**: [flag-icons](https://github.com/lipis/flag-icons), Panayiotis Lipiridis, licença MIT.
 - **Tauri** e demais bibliotecas Rust: licenças MIT ou Apache-2.0.
+- **tao** e **muda** (pasta `vendor`): Tauri Programme within The Commons Conservancy, licenças Apache-2.0 e MIT. Cópias sem as funções que simulavam teclas.

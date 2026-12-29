@@ -8,6 +8,7 @@
 mod atualizacao;
 mod janela;
 mod leve;
+mod overlay;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -72,7 +73,7 @@ fn show_window(window: tauri::WebviewWindow) {
         return;
     }
     let _ = window.show();
-    let _ = window.set_focus();
+    leve::trazer(&window);
     leve::pronta();
 }
 
@@ -129,15 +130,23 @@ fn main() {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.unminimize();
                 let _ = w.show();
-                let _ = w.set_focus();
+                leve::trazer(&w);
             }
         }))
         .setup(|app| {
             if let Some(w) = app.get_webview_window("main") {
                 nomear_janela(w.clone(), idioma_do_windows().starts_with("pt"));
                 leve::iniciar(&w);
+                let app2 = app.handle().clone();
+                w.on_window_event(move |e| {
+                    if let tauri::WindowEvent::Destroyed = e {
+                        overlay::encerrar(&app2);
+                    }
+                });
                 janela::iniciar(w);
             }
+            // sem ele o programa continua funcionando como sempre
+            let _ = overlay::criar(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -148,6 +157,7 @@ fn main() {
             nomear_janela,
             abrir_discord,
             leve::mouse_em_cima,
+            overlay::overlay_ligado,
             atualizacao::app_version,
             atualizacao::app_update_check,
             atualizacao::app_update_install

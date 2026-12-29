@@ -2,11 +2,11 @@
 
 **English** · [Português: Hunt Showdown: Torres](README.pt-BR.md)
 
-A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the four maps, plus the Christmas event gifts. You click the ones you have already been to, and you always know what is left.
+A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the four maps, plus the Christmas event gifts. Press Tab in the game and they appear over the game's own map. You click the ones you have already been to, and you always know what is left.
 
 **[⬇ Windows (.exe)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.exe)** · Windows 10 and 11 · one file, nothing to install
 
-**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 or newer · [how to install](#14-android-app)
+**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 or newer · [how to install](#15-android-app)
 
 ![Tower Tracker on the DeSalle map, with towers and gifts](docs/prints/en/01-map.jpg)
 
@@ -14,19 +14,19 @@ A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the
 
 1. [Download and first run](#1-download-and-first-run)
 2. [The screen, part by part](#2-the-screen-part-by-part)
-3. [Marking towers and gifts](#3-marking-towers-and-gifts)
-4. [Filters](#4-filters)
-5. [Item counter](#5-item-counter)
-6. [Zooming and moving the map](#6-zooming-and-moving-the-map)
-7. [Starting a new match](#7-starting-a-new-match)
-8. [Languages](#8-languages)
-9. [Monitors and window size](#9-monitors-and-window-size)
-10. [Updates](#10-updates)
-11. [Where your data is stored](#11-where-your-data-is-stored)
-12. [Keyboard and mouse](#12-keyboard-and-mouse)
-13. [Questions and problems](#13-questions-and-problems)
-14. [Android app](#14-android-app)
-15. [For developers](#15-for-developers)
+3. [The map over the game](#3-the-map-over-the-game)
+4. [Marking towers and gifts](#4-marking-towers-and-gifts)
+5. [Filters](#5-filters)
+6. [Item counter](#6-item-counter)
+7. [Zooming and moving the map](#7-zooming-and-moving-the-map)
+8. [Starting a new match](#8-starting-a-new-match)
+9. [Languages](#9-languages)
+10. [Monitors and window size](#10-monitors-and-window-size)
+11. [Updates](#11-updates)
+12. [Where your data is stored](#12-where-your-data-is-stored)
+13. [Keyboard and mouse](#13-keyboard-and-mouse)
+14. [Questions and problems](#14-questions-and-problems)
+15. [Android app](#15-android-app)
 
 ## 1. Download and first run
 
@@ -43,7 +43,7 @@ You can check that the download is intact: the `.sha256` file on the same page h
 Get-FileHash .\Hunt-Showdown-Towers.exe
 ```
 
-To remove the program, delete the file and the data folder described in [section 11](#11-where-your-data-is-stored).
+To remove the program, delete the file and the data folder described in [section 12](#12-where-your-data-is-stored).
 
 ## 2. The screen, part by part
 
@@ -56,6 +56,7 @@ To remove the program, delete the file and the data folder described in [section
 | **Counter** (right) | A counter for items you collected, one for each map. |
 | **This map** (right) | Your progress on the open map, and the reset button. |
 | **Legend** (right) | A reminder of what each marker means. |
+| **Footer** (bottom) | The author, Gypsy Red Fox, and the Discord icon, to send suggestions. |
 
 What is on each map:
 
@@ -66,7 +67,29 @@ What is on each map:
 | DeSalle | 18 | 5 |
 | Mammon's Gulch | 5 | 5 |
 
-## 3. Marking towers and gifts
+## 3. The map over the game
+
+With the tracker open, press **Tab** in the game, as you always do to open the map. The towers and gifts appear on top of the game's own map, in the right places. Press **Tab** or **Esc** to close it, and they go away with it.
+
+![Towers and gifts over the game map](docs/prints/en/08-overlay.jpg)
+
+- **Right map by itself:** the program recognizes which of the four maps is on screen and selects it. You can also choose another one in the **Maps** panel, in the bottom right corner.
+- **Click to mark:** click a tower or gift when you pass by it, and click again to undo. Hover over it to see the photo of the spot. What you mark here also shows in the main window, and the other way around.
+- **Zoom and drag:** use the game map as usual. The markers follow it and keep the same size. In a very quick zoom they disappear for an instant and come back in place.
+- **Reset map:** the button below the map names clears the selected map, as explained in [section 8](#8-starting-a-new-match).
+- **Filters and language** are the ones chosen in the main window.
+
+It works in windowed, borderless and fullscreen modes, on ultrawide, 16:9, 16:10 and 4:3 screens. It appears on the monitor where the game is, and only with the game map open: it does not open with Alt+Tab.
+
+Good to know:
+
+- The map key in the game has to be **Tab**, the default.
+- If you open the tracker with the game map already open, close the map and open it again.
+- If the map was already zoomed in when you opened the tracker, the markers may ask you to zoom all the way out once.
+
+**Everything is only drawn on the screen, in a separate window.** Nothing is placed inside the game, and nothing in it is changed. See [section 14](#14-questions-and-problems).
+
+## 4. Marking towers and gifts
 
 - **Red circle:** a tower you have not been to.
 - **Ice-blue square with a present:** a gift you have not picked up.
@@ -82,7 +105,7 @@ When everything on screen is done, a **Map cleared** stamp appears in the corner
 
 Everything is saved as you go. You can close the program at any time and continue later.
 
-## 4. Filters
+## 5. Filters
 
 **Main** shows the towers. **Event** shows the Christmas gifts. Turn on one, the other or both.
 
@@ -90,15 +113,15 @@ The numbers under the map tabs follow the filters: with only **Event** on, they 
 
 ![Only the event filter turned on](docs/prints/en/03-filter.jpg)
 
-## 5. Item counter
+## 6. Item counter
 
 Press **SPACE** to add one to the counter. It is handy for counting what you found in the towers during a match. Each map has its own counter, and it goes back to zero with **Reset map**.
 
-The key works while the tracker window is selected. The program does not listen to your keyboard while you are in the game.
+The key works while the tracker window is selected. In the game, SPACE is only for the game.
 
 In a narrow window, a **+1** button appears as well.
 
-## 6. Zooming and moving the map
+## 7. Zooming and moving the map
 
 - **Zoom:** scroll the mouse wheel. The map zooms toward the cursor.
 - **Move:** hold the left button and drag. Dragging never marks a tower by accident.
@@ -108,7 +131,7 @@ The maps are 2048 × 2048 pixels, and compound names are drawn as text, so they 
 
 ![Zoomed in on Stillwater Bayou](docs/prints/en/04-zoom.jpg)
 
-## 7. Starting a new match
+## 8. Starting a new match
 
 Click **Reset map**. It clears only the open map, and only what the filters are showing:
 
@@ -117,7 +140,7 @@ Click **Reset map**. It clears only the open map, and only what the filters are 
 
 The other maps are not touched. There is no undo, so check which tab is open first.
 
-## 8. Languages
+## 9. Languages
 
 The program opens in your Windows language when it is one of the 14 below, and in English otherwise. To change it, click **Language** in the top right corner. Your choice is remembered.
 
@@ -129,7 +152,7 @@ The program name follows the language too: **Hunt Showdown: Torres** in Portugue
 
 Did you find a sentence that sounds odd in your language? [Open an issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) with the correction.
 
-## 9. Monitors and window size
+## 10. Monitors and window size
 
 The window adjusts to the monitor it is on, whatever the size or resolution. On a vertical monitor, the map goes on top and the panel goes below it.
 
@@ -137,17 +160,17 @@ You can resize the window however you like. The program remembers the size for e
 
 <img src="docs/prints/en/05-vertical.jpg" alt="The program on a vertical monitor" width="480">
 
-## 10. Updates
+## 11. Updates
 
 The program looks for a new version when it opens and every 30 minutes while it is open. When there is one, the **Update required** screen shows what changed, and you need to update to keep using it.
 
 Click **Update now**. The program downloads the new version, checks that the file is intact, replaces itself and reopens. Your markers and settings are kept.
 
-With no internet, the program works normally and tries again later.
+With no internet, the program works normally and tries again later. While an update is pending, the map over the game also waits.
 
 ![Update screen](docs/prints/en/06-update.jpg)
 
-## 11. Where your data is stored
+## 12. Where your data is stored
 
 Everything stays on your computer, in this folder (paste it into the File Explorer address bar):
 
@@ -164,7 +187,7 @@ To back up your progress or take it to another computer, close the program and c
 
 The program has no account, ads or usage tracking. Its only internet access is to GitHub, to look for and download new versions.
 
-## 12. Keyboard and mouse
+## 13. Keyboard and mouse
 
 | Action | How |
 |---|---|
@@ -173,18 +196,25 @@ The program has no account, ads or usage tracking. Its only internet access is t
 | Zoom | Mouse wheel |
 | Move the map | Hold and drag |
 | Show the whole map | Double-click an empty spot |
+| Show or hide the towers over the game map | Tab, in the game |
 | Move through the language list | ↑ and ↓, Enter to choose, Esc to close |
 
-## 13. Questions and problems
+## 14. Questions and problems
 
 **Does it touch the game? Can I be banned for it?**
-It is a separate window with a map that you mark by hand. It does not read the game's memory or files, does not change anything in the game and does not show where players are. This is a fan project, so Crytek has not reviewed or approved it.
+It only draws on the screen, in its own transparent window. It puts nothing inside the game, does not open its process, does not read its memory or files, and never presses keys or moves the mouse for you. It does not show where players are. This is a fan project, so Crytek has not reviewed or approved it.
+
+**How does it know that the map is open and where to draw?**
+Windows tells it when you press Tab, which window is in front and whether the cursor is visible. To line up with the map, it compares a picture of the map area of your screen with its own image of the map. That happens only with the map open, the picture stays in memory and is never saved or sent.
 
 **Does it know where I am or which towers I visited?**
-No. You do the marking.
+No. It recognizes which map is open, but you do the marking.
 
 **Can I see it over the game?**
-It is a normal window, not an overlay. It is most comfortable on a second monitor. With a single one, switch with Alt+Tab, preferably with the game in borderless window mode.
+Yes. Press Tab in the game with the tracker open: see [section 3](#3-the-map-over-the-game). The main window also works on a second monitor.
+
+**I press Tab and nothing appears.**
+Check that the tracker is open and has no pending update, and that Tab is the map key in the game. Then close the game map and open it again. If the map is zoomed in, zoom all the way out.
 
 **Can I open two windows?**
 No. Opening it again brings the open window to the front.
@@ -198,11 +228,11 @@ Check your connection and whether the program is in a folder where you can save 
 **A tower is missing or in the wrong place.**
 [Open an issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) with the map name and a picture of the spot. Only towers where items can be picked up are included.
 
-## 14. Android app
+## 15. Android app
 
 ![The app on a phone: map, photo of a spot and zoom bar](docs/prints/android/en.jpg)
 
-The same maps, towers, gifts, photos and languages, with the screen arranged for phones and tablets, upright or sideways. It runs on Android 5 or newer.
+The same maps, towers, gifts, photos and languages as the main window, with the screen arranged for phones and tablets, upright or sideways. It runs on Android 5 or newer.
 
 **To install:**
 
@@ -219,39 +249,6 @@ The same maps, towers, gifts, photos and languages, with the screen arranged for
 **Updates** work like on Windows. When there is a new version, the app shows what changed and you tap **Update now**. The first time, Android asks you to allow the app to install updates; then confirm the installation. If the app closes, open it again. Your progress is kept.
 
 Progress is stored only on the phone and is not shared with the Windows program. The app uses the internet only to look for and download new versions.
-
-## 15. For developers
-
-The program is made with [Tauri 2](https://tauri.app/) (Rust) and plain HTML, CSS and JavaScript.
-
-| Path | Contents |
-|---|---|
-| `src/main.rs` | Startup, saved data and Windows language |
-| `src/janela.rs` | Window size and position on each monitor |
-| `src/atualizacao.rs` | Search, download and installation of new versions |
-| `ui/js/dados.js` | Position of every tower, gift and compound name |
-| `ui/js/idiomas.js` | Text in all 14 languages |
-| `ui/js/app.js` | Map, markers, zoom, filters and menus |
-| `android/` | Android app: a small Java shell around the same `ui/`, plus the touch additions in `android/www` |
-| `tools/release.py` | Builds and publishes a version (Windows and Android) |
-
-To build it, you need [Rust](https://rustup.rs/) and the Microsoft C++ build tools:
-
-```powershell
-cargo build --release
-```
-
-The Android app needs a JDK 17 or newer and the Android SDK (build-tools 34, platform 34), and is built without Gradle:
-
-```bash
-bash android/build.sh
-```
-
-The signing key is not in this repository. The script creates a new one for your build, so your build cannot update the published app.
-
-The game images (maps, logo, background and photos of the spots) belong to Crytek and are not in this repository, so a build made from it opens without them. The released file has everything.
-
-**To add or fix a language,** edit `ui/js/idiomas.js`. Each language is one block with the same keys.
 
 ## Notice
 

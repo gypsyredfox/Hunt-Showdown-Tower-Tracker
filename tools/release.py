@@ -42,7 +42,10 @@ ASSET = "Hunt-Showdown-Towers.exe"  # não mudar: as versões já instaladas pro
 APK = "Hunt-Showdown-Towers.apk"  # idem, no app Android
 REPO = "Hunt-Showdown-Tower-Tracker"
 SYNC_FILES = ["build.rs", "Cargo.toml", "Cargo.lock", "tauri.conf.json"]
-SYNC_DIRS = ["src", "ui", "icons", "capabilities"]
+SYNC_DIRS = ["src", "ui", "icons", "capabilities", "vendor"]
+# o programa é só visual: nada disto pode existir no EXE (simular teclas, entrar em outro programa ou ler a memória dele)
+PROIBIDAS = ["SendInput", "keybd_event", "mouse_event", "ReadProcessMemory", "WriteProcessMemory", "VirtualAllocEx",
+             "CreateRemoteThread", "SetWindowsHookEx", "QueueUserAPC", "AttachThreadInput", "NtCreateThreadEx", "DebugActiveProcess"]
 
 
 def run(cmd, cwd=ROOT, env=None, check=True):
@@ -210,6 +213,9 @@ def compilar_exe(ver, pt, traducoes, ws, dist, env_file):
     data = exe.read_bytes()
     if scan(data, ws):
         sys.exit("o EXE tem dado pessoal; nada foi publicado")
+    achadas = [f for f in PROIBIDAS if f.encode() in data]
+    if achadas:
+        sys.exit(f"o EXE tem função que mexe em outro programa: {achadas}; nada foi publicado")
     print("EXE limpo:", len(data), "bytes")
 
     shutil.copy2(exe, dist / ASSET)

@@ -43,8 +43,8 @@ extern "system" {
 }
 const OCIOSA: u32 = 0x40; // IDLE_PRIORITY_CLASS
 
-/// Este processo e todos os que ele abriu (WebView2: navegador, GPU, página...).
-fn familia() -> Vec<u32> {
+/// Lista de programas abertos, a mesma do Gerenciador de Tarefas: (pid, pai, nome). Nenhum processo é aberto.
+fn programas() -> Vec<(u32, u32, String)> {
     let mut lista = Vec::new();
     unsafe {
         let foto = CreateToolhelp32Snapshot(2, 0);
@@ -53,17 +53,27 @@ fn familia() -> Vec<u32> {
             p.tam = std::mem::size_of::<Processo>() as u32;
             let mut ok = Process32FirstW(foto, &mut p);
             while ok != 0 {
-                lista.push((p.pid, p.pai));
+                let n = p.exe.iter().position(|c| *c == 0).unwrap_or(p.exe.len());
+                lista.push((p.pid, p.pai, String::from_utf16_lossy(&p.exe[..n]).to_lowercase()));
                 ok = Process32NextW(foto, &mut p);
             }
             CloseHandle(foto);
         }
     }
+    lista
+}
+pub fn nome_do_programa(pid: u32) -> String {
+    programas().into_iter().find(|p| p.0 == pid).map(|p| p.2).unwrap_or_default()
+}
+
+/// Este processo e os do WebView2 que ele abriu. Só estes têm a prioridade mudada: nunca outro programa.
+fn familia() -> Vec<u32> {
+    let lista = programas();
     let mut nossos = vec![std::process::id()];
     let mut i = 0;
     while i < nossos.len() {
-        for (pid, pai) in &lista {
-            if *pai == nossos[i] && !nossos.contains(pid) {
+        for (pid, pai, nome) in &lista {
+            if nome == "msedgewebview2.exe" && *pai == nossos[i] && !nossos.contains(pid) {
                 nossos.push(*pid);
             }
         }
@@ -107,11 +117,11 @@ fn prioridade(sim: bool) {
 }
 
 #[repr(C)]
-struct Msg {
+pub struct Msg {
     janela: Alca,
-    codigo: u32,
+    pub codigo: u32,
     w: usize,
-    l: isize,
+    pub l: isize,
     hora: u32,
     x: i32,
     y: i32,
@@ -121,23 +131,38 @@ type Aviso = unsafe extern "system" fn(Alca, u32, Alca, i32, i32, u32, u32);
 #[link(name = "user32")]
 extern "system" {
     fn SetWinEventHook(de: u32, ate: u32, modulo: Alca, f: Aviso, pid: u32, thread: u32, opcoes: u32) -> Alca;
-    fn GetMessageW(m: *mut Msg, janela: Alca, de: u32, ate: u32) -> i32;
-    fn DispatchMessageW(m: *const Msg) -> isize;
-    fn GetForegroundWindow() -> Alca;
+    pub fn GetMessageW(m: *mut Msg, janela: Alca, de: u32, ate: u32) -> i32;
+    pub fn DispatchMessageW(m: *const Msg) -> isize;
+    pub fn GetForegroundWindow() -> Alca;
     fn IsIconic(janela: Alca) -> i32;
+    fn SetForegroundWindow(janela: Alca) -> i32;
+}
+
+/// Traz a janela para a frente só com o pedido normal do Windows. O set_focus do Tauri simula a tecla Alt
+/// quando o Windows recusa, e ela iria para o jogo.
+pub fn trazer(w: &WebviewWindow) {
+    if let Ok(j) = w.hwnd() {
+        unsafe { SetForegroundWindow(j.0 as Alca) };
+    }
 }
 
 static JANELA: AtomicIsize = AtomicIsize::new(0);
 static MOUSE: AtomicBool = AtomicBool::new(false);
 static EM_USO: AtomicBool = AtomicBool::new(true);
+static MAPA: AtomicBool = AtomicBool::new(false);
+static RAPIDO: AtomicBool = AtomicBool::new(true);
 static PAGINA: Mutex<Option<WebviewWindow>> = Mutex::new(None);
 
 fn conferir() {
     let j = JANELA.load(Ordering::Relaxed) as Alca;
     let sim = unsafe { IsIconic(j) == 0 && (GetForegroundWindow() == j || MOUSE.load(Ordering::Relaxed)) };
     let Ok(pagina) = PAGINA.lock() else { return };
+    // com o mapa por cima do jogo, o programa precisa responder na hora; a onda da janela continua parada
+    let rapido = sim || MAPA.load(Ordering::Relaxed);
+    if RAPIDO.swap(rapido, Ordering::Relaxed) != rapido {
+        prioridade(rapido);
+    }
     if EM_USO.swap(sim, Ordering::Relaxed) != sim {
-        prioridade(sim);
         if let Some(w) = pagina.as_ref() {
             let _ = w.emit("em-uso", sim);
         }
@@ -145,7 +170,15 @@ fn conferir() {
 }
 
 unsafe extern "system" fn mudou(_: Alca, _: u32, _: Alca, _: i32, _: i32, _: u32, _: u32) {
+    crate::overlay::frente_mudou();
     conferir();
+}
+
+/// O mapa por cima do jogo abriu ou fechou.
+pub fn mapa_aberto(sim: bool) {
+    if MAPA.swap(sim, Ordering::Relaxed) != sim {
+        std::thread::spawn(conferir);
+    }
 }
 
 /// A página avisa quando o mouse entra e sai (dá para consultar o mapa sem clicar nele).
@@ -176,5 +209,6 @@ pub fn iniciar(w: &WebviewWindow) {
 /// Chamado quando a página já está pronta: aplica a situação do momento.
 pub fn pronta() {
     EM_USO.store(true, Ordering::Relaxed);
+    RAPIDO.store(true, Ordering::Relaxed);
     conferir();
 }

@@ -101,7 +101,7 @@ function writeNow() {
   }
   invoke("save_state", { json: JSON.stringify(out) }).catch(() => {});
 }
-function save() { clearTimeout(saveT); saveT = setTimeout(writeNow, 120); }
+function save() { paraMapa(); clearTimeout(saveT); saveT = setTimeout(writeNow, 120); }
 window.flushSave = () => { if (saveT) { clearTimeout(saveT); writeNow(); } };   // o Android chama ao pausar
 
 // ---------- desenho ----------
@@ -115,19 +115,6 @@ function brushClip(el, seed) {
   p.push(`${rnd() * 2}% 50%`);
   el.style.clipPath = `polygon(${p.join(",")})`;
 }
-// Presente: quadrado azul-gelo, para não se confundir com o círculo vermelho das torres.
-const QUADRO = a => `<rect x="3.5" y="3.5" width="33" height="33" rx="7" ${a}/>`;
-const GIFT = QUADRO('fill="rgba(10,24,34,.88)" stroke="#6cc8f2" stroke-width="3"') + `
-  <rect x="11.5" y="18" width="17" height="11" fill="#d7263d"/><rect x="10" y="14" width="20" height="5" fill="#e8475b"/>
-  <rect x="18.6" y="14" width="2.8" height="15" fill="#f5ebeb"/>
-  <path d="M20 14c-2.4-4.6-7.4-4.4-6.6-.8.6 2 4.4 1.6 6.6.8zM20 14c2.4-4.6 7.4-4.4 6.6-.8-.6 2-4.4 1.6-6.6.8z" fill="none" stroke="#f5ebeb" stroke-width="1.6"/>`;
-const CERTO = `<path d="M12.5 20.5 L18 26 L28 14.5" fill="none" stroke="#f2f7ee" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-const ON = `<circle cx="20" cy="20" r="15" fill="#3f6b33" stroke="#8cc46c" stroke-width="3"/>` + CERTO;
-const FEITO = { principal: ON, evento: QUADRO('fill="#3f6b33" stroke="#8cc46c" stroke-width="3"') + CERTO };
-const SVG = {
-  principal: `<circle cx="20" cy="20" r="15" fill="rgba(12,16,19,.72)" stroke="#d7263d" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#d7263d"/>`,
-  evento: GIFT,
-};
 // a onda que pulsa fica num desenho à parte: a placa de vídeo a amplia sem redesenhar o ponto
 const ONDA = {
   principal: `<circle cx="20" cy="20" r="15" fill="none" stroke="#d7263d" stroke-width="2"/>`,
@@ -190,9 +177,6 @@ function toggle(c, i, b) {
   b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
   tip(c, i, b); panel(); save();
 }
-/** Foto do lugar no jogo; null nas torres que ainda não têm. */
-const foto = (k, c, i) => c === "principal" && (MAPS[k].semFoto || []).includes(i + 1) ? null
-  : `fotos/${k}_${c === "evento" ? "p" : "t"}${String(i + 1).padStart(2, "0")}.webp`;
 function tip(c, i, b) {
   const tp = $("tip"), on = state[c][current].visited.has(i), f = foto(current, c, i);
   const sr = $("stage").getBoundingClientRect(), br = b.getBoundingClientRect();
@@ -402,11 +386,12 @@ for (const c of LISTA) $("f-" + c).addEventListener("change", e => {
   filtros[c] = e.target.checked; e.target.blur();
   drawDots(); panel(); save();
 });
-$("reset").addEventListener("click", () => {
+function limparMapa() {
   for (const c of ativas()) state[c][current].visited.clear();   // só o que está à vista
   if (filtros.principal) state.principal[current].counter = 0;
-  drawDots(); panel(); save(); $("reset").blur();
-});
+  drawDots(); panel(); save();
+}
+$("reset").addEventListener("click", () => { limparMapa(); $("reset").blur(); });
 addEventListener("contextmenu", e => e.preventDefault());
 
 // ---------- atualização obrigatória ----------
@@ -418,6 +403,7 @@ async function procurarAtualizacao() {
   abrirIdiomas(false);
   window.flushSave();
   $("app").inert = true;
+  if (T) invoke("overlay_ligado", { sim: false }).catch(() => {});
   $("upd").classList.add("show");   // só sai daqui atualizando
   $("upd-btn").focus();
 }
@@ -483,6 +469,27 @@ if (T) {
   document.documentElement.addEventListener("mouseleave", () => mouse(false));
 }
 
+// ---------- mapa por cima do jogo (overlay.html) ----------
+// Quem guarda o progresso é esta página: o mapa recebe o estado pronto e só pede as mudanças.
+const paraMapa = () => {
+  if (!T || !lado) return;
+  const v = {};
+  for (const c of LISTA) { v[c] = {}; for (const k of ORDER) v[c][k] = [...state[c][k].visited]; }
+  T.event.emitTo("overlay", "mapa-estado", { mapa: current, filtros, lingua, v }).catch(() => {});
+};
+if (T) {
+  T.event.listen("mapa-pede", paraMapa);
+  T.event.listen("mapa-marca", ({ payload: { mapa, c, i } }) => {
+    if (bloqueado() || !CAMADAS[c] || !MAPS[mapa] || !CAMADAS[c].pontos(mapa)[i]) return;
+    const v = state[c][mapa].visited;
+    v.has(i) ? v.delete(i) : v.add(i);
+    if (mapa === current) drawDots();
+    panel(); save();
+  });
+  T.event.listen("mapa-limpa", ({ payload: { mapa } }) => { if (!bloqueado() && mapa === current) limparMapa(); });
+  T.event.listen("mapa-troca", ({ payload: { mapa } }) => { if (!bloqueado() && MAPS[mapa] && mapa !== current) select(mapa); });
+}
+
 // ---------- início ----------
 if (window.ResizeObserver) new ResizeObserver(() => lado && fit()).observe($("stage").parentElement);
 addEventListener("resize", () => lado && fit());
@@ -498,6 +505,7 @@ invoke("load_state").catch(() => "{}").then(async json => {
   select(current);
   try { await Promise.race([$("mapimg").decode(), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
   fit();
+  paraMapa();
   if (T) invoke("show_window").catch(() => {});   // a janela só aparece com o mapa pronto
   for (const k of ORDER) if (k !== current) new Image().src = MAPS[k].file;   // troca de mapa instantânea
   procurarAtualizacao();

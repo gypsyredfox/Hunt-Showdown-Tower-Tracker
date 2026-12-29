@@ -1,6 +1,6 @@
 [package]
 name = "hunt-towers"
-version = "1.4.2"
+version = "1.5.0"
 edition = "2021"
 description = "Hunt Showdown: Tower Tracker"
 
@@ -13,6 +13,11 @@ tauri-plugin-single-instance = "2"
 serde_json = "1"
 ureq = "2"
 sha2 = "0.10"
+
+# bibliotecas de janela e de menu sem as funções que simulavam teclas: o programa nunca simula teclas nem mouse
+[patch.crates-io]
+tao = { path = "vendor/tao" }
+muda = { path = "vendor/muda" }
 
 [profile.release]
 opt-level = "s"
