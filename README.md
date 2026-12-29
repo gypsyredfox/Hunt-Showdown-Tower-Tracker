@@ -2,11 +2,11 @@
 
 **English** · [Português: Hunt Showdown: Torres](README.pt-BR.md)
 
-A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the four maps, plus the Christmas event gifts. Press Tab in the game and they appear over the game's own map. You click the ones you have already been to, and you always know what is left.
+A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the four maps, plus the Christmas event gifts. Press Tab in the game and they appear over the game's own map. You click the ones you have already been to, and you always know what is left. You can also drop your own markers for enemies, traps, ammo and more.
 
 **[⬇ Windows (.exe)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.exe)** · Windows 10 and 11 · one file, nothing to install
 
-**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 or newer · [how to install](#15-android-app)
+**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 or newer · [how to install](#14-android-app)
 
 ![Tower Tracker on the DeSalle map, with towers and gifts](docs/prints/en/01-map.jpg)
 
@@ -17,16 +17,15 @@ A map companion for **Hunt: Showdown 1896**. It shows every Hunting Tower on the
 3. [The map over the game](#3-the-map-over-the-game)
 4. [Marking towers and gifts](#4-marking-towers-and-gifts)
 5. [Filters](#5-filters)
-6. [Item counter](#6-item-counter)
-7. [Zooming and moving the map](#7-zooming-and-moving-the-map)
-8. [Starting a new match](#8-starting-a-new-match)
-9. [Languages](#9-languages)
-10. [Monitors and window size](#10-monitors-and-window-size)
-11. [Updates](#11-updates)
-12. [Where your data is stored](#12-where-your-data-is-stored)
-13. [Keyboard and mouse](#13-keyboard-and-mouse)
-14. [Questions and problems](#14-questions-and-problems)
-15. [Android app](#15-android-app)
+6. [Zooming and moving the map](#6-zooming-and-moving-the-map)
+7. [Starting a new match](#7-starting-a-new-match)
+8. [Languages](#8-languages)
+9. [Monitors and window size](#9-monitors-and-window-size)
+10. [Updates](#10-updates)
+11. [Where your data is stored](#11-where-your-data-is-stored)
+12. [Keyboard and mouse](#12-keyboard-and-mouse)
+13. [Questions and problems](#13-questions-and-problems)
+14. [Android app](#14-android-app)
 
 ## 1. Download and first run
 
@@ -43,7 +42,7 @@ You can check that the download is intact: the `.sha256` file on the same page h
 Get-FileHash .\Hunt-Showdown-Towers.exe
 ```
 
-To remove the program, delete the file and the data folder described in [section 12](#12-where-your-data-is-stored).
+To remove the program, delete the file and the data folder described in [section 11](#11-where-your-data-is-stored).
 
 ## 2. The screen, part by part
 
@@ -53,7 +52,6 @@ To remove the program, delete the file and the data folder described in [section
 | **Language** (top right) | Opens the list of languages. |
 | **Filters** (left) | Choose what appears on the map: towers, gifts or both. |
 | **Map** (center) | The map with its compounds named and a marker on each tower and gift. |
-| **Counter** (right) | A counter for items you collected, one for each map. |
 | **This map** (right) | Your progress on the open map, and the reset button. |
 | **Legend** (right) | A reminder of what each marker means. |
 | **Footer** (bottom) | The author, Gypsy Red Fox, and the Discord icon, to send suggestions. |
@@ -73,10 +71,11 @@ With the tracker open, press **Tab** in the game, as you always do to open the m
 
 ![Towers and gifts over the game map](docs/prints/en/08-overlay.jpg)
 
-- **Right map by itself:** the program recognizes which of the four maps is on screen and selects it. You can also choose another one in the **Maps** panel, in the bottom right corner.
+- **Right map by itself:** the program recognizes which of the four maps is on screen and selects it. You can also choose another one in the panel in the bottom right corner.
 - **Click to mark:** click a tower or gift when you pass by it, and click again to undo. Hover over it to see the photo of the spot. What you mark here also shows in the main window, and the other way around.
 - **Zoom and drag:** use the game map as usual. The markers follow it and keep the same size. In a very quick zoom they disappear for an instant and come back in place.
-- **Reset map:** the button below the map names clears the selected map, as explained in [section 8](#8-starting-a-new-match).
+- **Your own markers:** drop as many as you want, anywhere on the map. See [below](#your-own-markers).
+- **Reset map:** the button below the map names clears the selected map, including your markers, as explained in [section 7](#7-starting-a-new-match).
 - **Filters and language** are the ones chosen in the main window.
 
 It works in windowed, borderless and fullscreen modes, on ultrawide, 16:9, 16:10 and 4:3 screens. It appears on the monitor where the game is, and only with the game map open: it does not open with Alt+Tab.
@@ -87,7 +86,26 @@ Good to know:
 - If you open the tracker with the game map already open, close the map and open it again.
 - If the map was already zoomed in when you opened the tracker, the markers may ask you to zoom all the way out once.
 
-**Everything is only drawn on the screen, in a separate window.** Nothing is placed inside the game, and nothing in it is changed. See [section 14](#14-questions-and-problems).
+### Your own markers
+
+*From version 1.6.0.*
+
+The row of icons above the map names lets you note what you saw in the match:
+
+Enemy hunter · Trap · Explosive barrel · Ammo · Special ammo · Healing · Toolbox · Weapons · Trait · Money
+
+1. Click an icon to pick it up. It turns red.
+2. Click the map to place it. Click again to place as many as you want.
+3. Click the icon once more to put it away, or choose another one.
+
+![Enemy, trap, ammo and other markers placed on the game map](docs/prints/en/09-markers.jpg)
+
+- **Remove one:** click the marker on the map. Hover over it to see what it is.
+- **Remove all:** **Reset map** clears the markers of the open map, together with its towers and gifts.
+- They follow zoom and drag, stay the same size, and are saved separately for each map.
+- Only you see them. They are not pings, and your teammates get nothing.
+
+**Everything is only drawn on the screen, in a separate window.** Nothing is placed inside the game, and nothing in it is changed. See [section 13](#13-questions-and-problems).
 
 ## 4. Marking towers and gifts
 
@@ -113,15 +131,7 @@ The numbers under the map tabs follow the filters: with only **Event** on, they 
 
 ![Only the event filter turned on](docs/prints/en/03-filter.jpg)
 
-## 6. Item counter
-
-Press **SPACE** to add one to the counter. It is handy for counting what you found in the towers during a match. Each map has its own counter, and it goes back to zero with **Reset map**.
-
-The key works while the tracker window is selected. In the game, SPACE is only for the game.
-
-In a narrow window, a **+1** button appears as well.
-
-## 7. Zooming and moving the map
+## 6. Zooming and moving the map
 
 - **Zoom:** scroll the mouse wheel. The map zooms toward the cursor.
 - **Move:** hold the left button and drag. Dragging never marks a tower by accident.
@@ -131,16 +141,18 @@ The maps are 2048 × 2048 pixels, and compound names are drawn as text, so they 
 
 ![Zoomed in on Stillwater Bayou](docs/prints/en/04-zoom.jpg)
 
-## 8. Starting a new match
+## 7. Starting a new match
 
 Click **Reset map**. It clears only the open map, and only what the filters are showing:
 
-- with both filters on, towers, gifts and the counter are cleared;
-- with only **Event** on, only the gifts are cleared, and towers and counter stay as they are.
+- with both filters on, towers and gifts are cleared;
+- with only **Event** on, only the gifts are cleared, and the towers stay as they are.
+
+The [markers you placed](#your-own-markers) on that map are always cleared.
 
 The other maps are not touched. There is no undo, so check which tab is open first.
 
-## 9. Languages
+## 8. Languages
 
 The program opens in your Windows language when it is one of the 14 below, and in English otherwise. To change it, click **Language** in the top right corner. Your choice is remembered.
 
@@ -152,7 +164,7 @@ The program name follows the language too: **Hunt Showdown: Torres** in Portugue
 
 Did you find a sentence that sounds odd in your language? [Open an issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) with the correction.
 
-## 10. Monitors and window size
+## 9. Monitors and window size
 
 The window adjusts to the monitor it is on, whatever the size or resolution. On a vertical monitor, the map goes on top and the panel goes below it.
 
@@ -160,7 +172,7 @@ You can resize the window however you like. The program remembers the size for e
 
 <img src="docs/prints/en/05-vertical.jpg" alt="The program on a vertical monitor" width="480">
 
-## 11. Updates
+## 10. Updates
 
 The program looks for a new version when it opens and every 30 minutes while it is open. When there is one, the **Update required** screen shows what changed, and you need to update to keep using it.
 
@@ -170,7 +182,7 @@ With no internet, the program works normally and tries again later. While an upd
 
 ![Update screen](docs/prints/en/06-update.jpg)
 
-## 12. Where your data is stored
+## 11. Where your data is stored
 
 Everything stays on your computer, in this folder (paste it into the File Explorer address bar):
 
@@ -180,26 +192,26 @@ Everything stays on your computer, in this folder (paste it into the File Explor
 
 | File | Contents |
 |---|---|
-| `estado.json` | Markers, counters, filters and language |
+| `estado.json` | Progress, your own markers, filters and language |
 | `janela.json` | Window position and size on each monitor |
 
 To back up your progress or take it to another computer, close the program and copy `estado.json`.
 
 The program has no account, ads or usage tracking. Its only internet access is to GitHub, to look for and download new versions.
 
-## 13. Keyboard and mouse
+## 12. Keyboard and mouse
 
 | Action | How |
 |---|---|
 | Mark or unmark | Click the marker |
-| Add one to the counter | SPACE |
 | Zoom | Mouse wheel |
 | Move the map | Hold and drag |
 | Show the whole map | Double-click an empty spot |
 | Show or hide the towers over the game map | Tab, in the game |
+| Place your own marker over the game map | Click an icon, then the map |
 | Move through the language list | ↑ and ↓, Enter to choose, Esc to close |
 
-## 14. Questions and problems
+## 13. Questions and problems
 
 **Does it touch the game? Can I be banned for it?**
 It only draws on the screen, in its own transparent window. It puts nothing inside the game, does not open its process, does not read its memory or files, and never presses keys or moves the mouse for you. It does not show where players are. This is a fan project, so Crytek has not reviewed or approved it.
@@ -228,11 +240,11 @@ Check your connection and whether the program is in a folder where you can save 
 **A tower is missing or in the wrong place.**
 [Open an issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) with the map name and a picture of the spot. Only towers where items can be picked up are included.
 
-## 15. Android app
+## 14. Android app
 
 ![The app on a phone: map, photo of a spot and zoom bar](docs/prints/android/en.jpg)
 
-The same maps, towers, gifts, photos and languages as the main window, with the screen arranged for phones and tablets, upright or sideways. It runs on Android 5 or newer.
+The same maps, towers, gifts, photos and languages as the main window (the map over the game and its markers are only on Windows), with the screen arranged for phones and tablets, upright or sideways. It runs on Android 5 or newer.
 
 **To install:**
 

@@ -2,11 +2,11 @@
 
 [English: Hunt Showdown: Tower Tracker](README.md) · **Português**
 
-Um mapa de apoio para **Hunt: Showdown 1896**. Ele mostra todas as Hunting Towers dos quatro mapas e também os presentes do evento de Natal. Aperte Tab no jogo e eles aparecem por cima do mapa do próprio jogo. Você clica nos pontos por onde já passou e sempre sabe o que falta.
+Um mapa de apoio para **Hunt: Showdown 1896**. Ele mostra todas as Hunting Towers dos quatro mapas e também os presentes do evento de Natal. Aperte Tab no jogo e eles aparecem por cima do mapa do próprio jogo. Você clica nos pontos por onde já passou e sempre sabe o que falta. Também dá para colocar os seus próprios marcadores: inimigos, armadilhas, munição e mais.
 
 **[⬇ Windows (.exe)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.exe)** · Windows 10 e 11 · um único arquivo, sem instalação
 
-**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 ou mais novo · [como instalar](#15-app-para-android)
+**[⬇ Android (.apk)](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/releases/latest/download/Hunt-Showdown-Towers.apk)** · Android 5 ou mais novo · [como instalar](#14-app-para-android)
 
 ![O programa no mapa DeSalle, com torres e presentes](docs/prints/pt/01-map.jpg)
 
@@ -17,16 +17,15 @@ Um mapa de apoio para **Hunt: Showdown 1896**. Ele mostra todas as Hunting Tower
 3. [O mapa por cima do jogo](#3-o-mapa-por-cima-do-jogo)
 4. [Marcar torres e presentes](#4-marcar-torres-e-presentes)
 5. [Filtros](#5-filtros)
-6. [Contador de itens](#6-contador-de-itens)
-7. [Aproximar e mover o mapa](#7-aproximar-e-mover-o-mapa)
-8. [Começar uma partida nova](#8-começar-uma-partida-nova)
-9. [Idiomas](#9-idiomas)
-10. [Monitores e tamanho da janela](#10-monitores-e-tamanho-da-janela)
-11. [Atualizações](#11-atualizações)
-12. [Onde ficam os seus dados](#12-onde-ficam-os-seus-dados)
-13. [Teclado e mouse](#13-teclado-e-mouse)
-14. [Dúvidas e problemas](#14-dúvidas-e-problemas)
-15. [App para Android](#15-app-para-android)
+6. [Aproximar e mover o mapa](#6-aproximar-e-mover-o-mapa)
+7. [Começar uma partida nova](#7-começar-uma-partida-nova)
+8. [Idiomas](#8-idiomas)
+9. [Monitores e tamanho da janela](#9-monitores-e-tamanho-da-janela)
+10. [Atualizações](#10-atualizações)
+11. [Onde ficam os seus dados](#11-onde-ficam-os-seus-dados)
+12. [Teclado e mouse](#12-teclado-e-mouse)
+13. [Dúvidas e problemas](#13-dúvidas-e-problemas)
+14. [App para Android](#14-app-para-android)
 
 ## 1. Baixar e abrir pela primeira vez
 
@@ -43,7 +42,7 @@ Dá para conferir se o download está inteiro: o arquivo `.sha256`, na mesma pá
 Get-FileHash .\Hunt-Showdown-Towers.exe
 ```
 
-Para remover o programa, apague o arquivo e a pasta de dados descrita na [seção 12](#12-onde-ficam-os-seus-dados).
+Para remover o programa, apague o arquivo e a pasta de dados descrita na [seção 11](#11-onde-ficam-os-seus-dados).
 
 ## 2. A tela, parte por parte
 
@@ -53,7 +52,6 @@ Para remover o programa, apague o arquivo e a pasta de dados descrita na [seçã
 | **Idioma** (no canto de cima, à direita) | Abre a lista de idiomas. |
 | **Filtros** (à esquerda) | Escolhem o que aparece no mapa: torres, presentes ou os dois. |
 | **Mapa** (no centro) | O mapa com o nome de cada compound e um marcador em cada torre e presente. |
-| **Contador** (à direita) | Conta os itens que você coletou, separado por mapa. |
 | **Neste mapa** (à direita) | O seu progresso no mapa aberto e o botão de resetar. |
 | **Legenda** (à direita) | Lembra o que cada marcador significa. |
 | **Rodapé** (embaixo) | O autor, Gypsy Red Fox, e o ícone do Discord, para mandar sugestões. |
@@ -73,10 +71,11 @@ Com o programa aberto, aperte **Tab** no jogo, como você já faz para abrir o m
 
 ![Torres e presentes por cima do mapa do jogo](docs/prints/pt/08-overlay.jpg)
 
-- **Mapa certo sozinho:** o programa reconhece qual dos quatro mapas está na tela e seleciona. Você também pode escolher outro no painel **Mapas**, no canto de baixo, à direita.
+- **Mapa certo sozinho:** o programa reconhece qual dos quatro mapas está na tela e seleciona. Você também pode escolher outro no painel do canto de baixo, à direita.
 - **Clique para marcar:** clique na torre ou no presente quando passar por ele, e clique de novo para desfazer. Passe o mouse por cima para ver a foto do lugar. O que você marca aqui aparece também na janela principal, e vice-versa.
 - **Zoom e arrasto:** use o mapa do jogo normalmente. Os pontos acompanham o mapa e continuam do mesmo tamanho. Em um zoom muito rápido, eles somem por um instante e voltam no lugar.
-- **Resetar mapa:** o botão abaixo dos nomes dos mapas limpa o mapa selecionado, como explicado na [seção 8](#8-começar-uma-partida-nova).
+- **Seus marcadores:** coloque quantos quiser, em qualquer lugar do mapa. Veja [abaixo](#seus-marcadores).
+- **Resetar mapa:** o botão abaixo dos nomes dos mapas limpa o mapa selecionado, inclusive os seus marcadores, como explicado na [seção 7](#7-começar-uma-partida-nova).
 - **Filtros e idioma** são os escolhidos na janela principal.
 
 Funciona com o jogo em janela, sem bordas e em tela cheia, em telas ultrawide, 16:9, 16:10 e 4:3. Aparece no monitor em que o jogo está, e só com o mapa do jogo aberto: não abre com Alt+Tab.
@@ -87,7 +86,26 @@ Bom saber:
 - Se você abrir o programa com o mapa do jogo já aberto, feche o mapa e abra de novo.
 - Se o mapa já estava aproximado quando você abriu o programa, os pontos podem pedir para você afastar o zoom até o fim uma vez.
 
-**Tudo é apenas desenhado na tela, em uma janela separada.** Nada é colocado dentro do jogo, e nada nele é alterado. Veja a [seção 14](#14-dúvidas-e-problemas).
+### Seus marcadores
+
+*A partir da versão 1.6.0.*
+
+A fileira de ícones acima dos nomes dos mapas serve para anotar o que você viu na partida:
+
+Caçador inimigo · Armadilha · Barril explosivo · Munição · Munição especial · Cura · Caixa de ferramentas · Armas · Característica · Dinheiro
+
+1. Clique em um ícone para pegar. Ele fica vermelho.
+2. Clique no mapa para colocar. Clique de novo para colocar quantos quiser.
+3. Clique no ícone mais uma vez para guardar, ou escolha outro.
+
+![Marcadores de inimigo, armadilha, munição e outros no mapa do jogo](docs/prints/pt/09-markers.jpg)
+
+- **Tirar um:** clique no marcador no mapa. Passe o mouse por cima para ver o que ele é.
+- **Tirar todos:** **Resetar mapa** apaga os marcadores do mapa aberto, junto com as torres e os presentes.
+- Eles acompanham o zoom e o arrasto, continuam do mesmo tamanho e ficam salvos separados por mapa.
+- Só você vê. Não são pings, e o seu time não recebe nada.
+
+**Tudo é apenas desenhado na tela, em uma janela separada.** Nada é colocado dentro do jogo, e nada nele é alterado. Veja a [seção 13](#13-dúvidas-e-problemas).
 
 ## 4. Marcar torres e presentes
 
@@ -113,15 +131,7 @@ Os números das abas acompanham os filtros: só com **Evento** ligado, eles cont
 
 ![Só o filtro Evento ligado](docs/prints/pt/03-filter.jpg)
 
-## 6. Contador de itens
-
-Aperte **ESPAÇO** para somar um no contador. Serve para contar o que você achou nas torres durante a partida. Cada mapa tem o seu, e ele volta a zero com **Resetar mapa**.
-
-A tecla funciona com a janela do programa selecionada. No jogo, o ESPAÇO é só do jogo.
-
-Em uma janela estreita, aparece também um botão **+1**.
-
-## 7. Aproximar e mover o mapa
+## 6. Aproximar e mover o mapa
 
 - **Aproximar:** gire a roda do mouse. O mapa aproxima no ponto em que o cursor está.
 - **Mover:** segure o botão esquerdo e arraste. Arrastar nunca marca uma torre sem querer.
@@ -131,16 +141,18 @@ Os mapas têm 2048 × 2048 pixels e os nomes dos compounds são texto, por isso 
 
 ![Zoom no Stillwater Bayou](docs/prints/pt/04-zoom.jpg)
 
-## 8. Começar uma partida nova
+## 7. Começar uma partida nova
 
 Clique em **Resetar mapa**. Ele limpa só o mapa aberto, e só o que os filtros estão mostrando:
 
-- com os dois filtros ligados, limpa torres, presentes e contador;
-- só com **Evento** ligado, limpa os presentes e mantém as torres e o contador.
+- com os dois filtros ligados, limpa torres e presentes;
+- só com **Evento** ligado, limpa os presentes e mantém as torres.
+
+Os [marcadores que você colocou](#seus-marcadores) nesse mapa são sempre apagados.
 
 Os outros mapas não mudam. Não dá para desfazer, então confira antes qual aba está aberta.
 
-## 9. Idiomas
+## 8. Idiomas
 
 O programa abre no idioma do seu Windows, se for um dos 14 abaixo, e em inglês se não for. Para trocar, clique em **Idioma**, no canto de cima, à direita. A escolha fica lembrada.
 
@@ -152,7 +164,7 @@ O nome do programa também acompanha o idioma: **Hunt Showdown: Torres** em port
 
 Achou uma frase estranha no seu idioma? [Abra uma issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) com a correção.
 
-## 10. Monitores e tamanho da janela
+## 9. Monitores e tamanho da janela
 
 A janela se ajusta ao monitor em que está, de qualquer tamanho ou resolução. Em um monitor na vertical, o mapa fica em cima e o painel embaixo.
 
@@ -160,7 +172,7 @@ Você pode redimensionar a janela como quiser. O programa lembra o tamanho de ca
 
 <img src="docs/prints/pt/05-vertical.jpg" alt="O programa em um monitor na vertical" width="480">
 
-## 11. Atualizações
+## 10. Atualizações
 
 O programa procura versão nova ao abrir e a cada 30 minutos enquanto está aberto. Quando existe uma, a tela **Atualização pendente** mostra o que mudou, e é preciso atualizar para continuar usando.
 
@@ -170,7 +182,7 @@ Sem internet, o programa funciona normalmente e tenta de novo mais tarde. Enquan
 
 ![Tela de atualização](docs/prints/pt/06-update.jpg)
 
-## 12. Onde ficam os seus dados
+## 11. Onde ficam os seus dados
 
 Tudo fica no seu computador, nesta pasta (cole na barra de endereço do Explorador de Arquivos):
 
@@ -180,26 +192,26 @@ Tudo fica no seu computador, nesta pasta (cole na barra de endereço do Explorad
 
 | Arquivo | Conteúdo |
 |---|---|
-| `estado.json` | Marcações, contadores, filtros e idioma |
+| `estado.json` | Progresso, seus marcadores, filtros e idioma |
 | `janela.json` | Posição e tamanho da janela em cada monitor |
 
 Para guardar uma cópia do seu progresso ou levar para outro computador, feche o programa e copie o `estado.json`.
 
 O programa não tem conta, anúncio nem rastreamento de uso. Ele só acessa a internet para procurar e baixar versões novas no GitHub.
 
-## 13. Teclado e mouse
+## 12. Teclado e mouse
 
 | Ação | Como |
 |---|---|
 | Marcar ou desmarcar | Clique no marcador |
-| Somar no contador | ESPAÇO |
 | Aproximar ou afastar | Roda do mouse |
 | Mover o mapa | Segure e arraste |
 | Ver o mapa inteiro | Dois cliques em um lugar vazio |
 | Mostrar ou esconder as torres por cima do mapa do jogo | Tab, no jogo |
+| Colocar um marcador seu no mapa do jogo | Clique em um ícone, depois no mapa |
 | Andar pela lista de idiomas | ↑ e ↓, Enter para escolher, Esc para fechar |
 
-## 14. Dúvidas e problemas
+## 13. Dúvidas e problemas
 
 **Ele mexe no jogo? Posso ser banido?**
 Ele só desenha na tela, em uma janela transparente própria. Não coloca nada dentro do jogo, não abre o processo dele, não lê a memória nem os arquivos dele e nunca aperta teclas nem mexe o mouse por você. Também não mostra onde estão os jogadores. Como é um projeto de fã, a Crytek não avaliou nem aprovou o programa.
@@ -228,11 +240,11 @@ Confira a internet e se o programa está em uma pasta onde você pode salvar arq
 **Falta uma torre, ou ela está no lugar errado.**
 [Abra uma issue](https://github.com/gypsyredfox/Hunt-Showdown-Tower-Tracker/issues) com o nome do mapa e uma imagem do lugar. Só entram torres em que dá para pegar itens.
 
-## 15. App para Android
+## 14. App para Android
 
 ![O app no celular: mapa, foto de um lugar e barra de zoom](docs/prints/android/pt.jpg)
 
-Os mesmos mapas, torres, presentes, fotos e idiomas da janela principal, com a tela organizada para celular e tablet, em pé ou deitado. Funciona no Android 5 ou mais novo.
+Os mesmos mapas, torres, presentes, fotos e idiomas da janela principal (o mapa por cima do jogo e os marcadores são só do Windows), com a tela organizada para celular e tablet, em pé ou deitado. Funciona no Android 5 ou mais novo.
 
 **Para instalar:**
 
