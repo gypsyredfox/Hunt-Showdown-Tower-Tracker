@@ -119,11 +119,6 @@ function brushClip(el, seed) {
   p.push(`${rnd() * 2}% 50%`);
   el.style.clipPath = `polygon(${p.join(",")})`;
 }
-// a onda que pulsa fica num desenho à parte: a placa de vídeo a amplia sem redesenhar o ponto
-const ONDA = {
-  principal: `<circle cx="20" cy="20" r="15" fill="none" stroke="#d7263d" stroke-width="2"/>`,
-  evento: QUADRO('fill="none" stroke="#6cc8f2" stroke-width="2"'),
-};
 
 function buildTabs() {
   ORDER.forEach((k, i) => {
@@ -165,7 +160,7 @@ function drawDots() {
     b.dataset.camada = c; b.dataset.i = i;
     b.style.left = x / MAP_SIZE * 100 + "%"; b.style.top = y / MAP_SIZE * 100 + "%";
     b.setAttribute("aria-label", `${t(CAMADAS[c].nome)} ${i + 1}`);
-    b.innerHTML = `<i class="onda"><svg class="halo" viewBox="0 0 40 40">${ONDA[c]}</svg></i><svg viewBox="0 0 40 40">${on ? FEITO[c] : SVG[c]}</svg>`;
+    b.innerHTML = `<svg viewBox="0 0 40 40">${on ? FEITO[c] : SVG[c]}</svg>`;
     b.addEventListener("click", () => { toggle(c, i, b); b.blur(); });
     b.addEventListener("mouseenter", () => tip(c, i, b));
     b.addEventListener("mouseleave", () => $("tip").classList.remove("show"));
@@ -454,10 +449,9 @@ $("discord").addEventListener("click", () => {
 });
 
 // ---------- em segundo plano (jogando) não gasta nada ----------
-// Sem foco e sem o mouse em cima, a onda dos pontos para e o Windows deixa o programa por último na fila.
+// Sem foco e sem o mouse em cima, o Windows deixa o programa por último na fila.
 // Quem sabe do foco é o Windows (src/leve.rs); a página só conta se o mouse está em cima.
 if (T) {
-  T.event.listen("em-uso", ({ payload: sim }) => document.documentElement.classList.toggle("quieto", !sim));
   let dentro = false;
   const mouse = sim => { if (sim !== dentro) { dentro = sim; invoke("mouse_em_cima", { sim }).catch(() => {}); } };
   document.documentElement.addEventListener("mouseenter", () => mouse(true));

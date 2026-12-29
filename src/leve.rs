@@ -6,7 +6,7 @@ use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::Mutex;
 
-use tauri::{Emitter, WebviewWindow};
+use tauri::WebviewWindow;
 
 type Alca = *mut c_void;
 
@@ -148,24 +148,18 @@ pub fn trazer(w: &WebviewWindow) {
 
 static JANELA: AtomicIsize = AtomicIsize::new(0);
 static MOUSE: AtomicBool = AtomicBool::new(false);
-static EM_USO: AtomicBool = AtomicBool::new(true);
 static MAPA: AtomicBool = AtomicBool::new(false);
 static RAPIDO: AtomicBool = AtomicBool::new(true);
-static PAGINA: Mutex<Option<WebviewWindow>> = Mutex::new(None);
+static VEZ: Mutex<()> = Mutex::new(()); // uma troca de prioridade de cada vez, na ordem
 
 fn conferir() {
+    let Ok(_vez) = VEZ.lock() else { return };
     let j = JANELA.load(Ordering::Relaxed) as Alca;
     let sim = unsafe { IsIconic(j) == 0 && (GetForegroundWindow() == j || MOUSE.load(Ordering::Relaxed)) };
-    let Ok(pagina) = PAGINA.lock() else { return };
-    // com o mapa por cima do jogo, o programa precisa responder na hora; a onda da janela continua parada
+    // com o mapa por cima do jogo, o programa precisa responder na hora
     let rapido = sim || MAPA.load(Ordering::Relaxed);
     if RAPIDO.swap(rapido, Ordering::Relaxed) != rapido {
         prioridade(rapido);
-    }
-    if EM_USO.swap(sim, Ordering::Relaxed) != sim {
-        if let Some(w) = pagina.as_ref() {
-            let _ = w.emit("em-uso", sim);
-        }
     }
 }
 
@@ -192,9 +186,6 @@ pub async fn mouse_em_cima(sim: bool) {
 pub fn iniciar(w: &WebviewWindow) {
     let Ok(j) = w.hwnd() else { return };
     JANELA.store(j.0 as isize, Ordering::Relaxed);
-    if let Ok(mut p) = PAGINA.lock() {
-        *p = Some(w.clone());
-    }
     std::thread::spawn(|| unsafe {
         // EVENT_SYSTEM_FOREGROUND e EVENT_SYSTEM_MINIMIZESTART/END, fora do processo que mudou
         SetWinEventHook(3, 3, std::ptr::null_mut(), mudou, 0, 0, 0);
@@ -208,7 +199,6 @@ pub fn iniciar(w: &WebviewWindow) {
 
 /// Chamado quando a página já está pronta: aplica a situação do momento.
 pub fn pronta() {
-    EM_USO.store(true, Ordering::Relaxed);
     RAPIDO.store(true, Ordering::Relaxed);
     conferir();
 }

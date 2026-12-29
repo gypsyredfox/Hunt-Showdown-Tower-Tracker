@@ -61,8 +61,7 @@
 .nome, .dot { left: 0; top: 0; will-change: transform; }
 .vp.anim #map, .vp.anim #map img.base, .vp.anim .nome, .vp.anim .dot { transition: transform .2s ease; }
 .dot svg { filter: none; }
-/* a onda pulsando em cada ponto e a textura sobre a tela obrigavam a redesenhar tudo sem parar */
-.dot .onda { display: none; }
+/* a textura sobre a tela obrigava a redesenhar tudo sem parar */
 .grain { display: none; }
 
 /* ---------- resto da tela leve: cores lisas no lugar de fotos de fundo, sombras e misturas ---------- */
