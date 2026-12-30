@@ -92,7 +92,7 @@ Good to know:
 
 The row of icons above the map names lets you note what you saw in the match:
 
-Enemy hunter · Trap · Explosive barrel · Ammo · Special ammo · Healing · Toolbox · Crate · Trait · Money
+Enemy hunter · Trap · XP envelope · Ammo · Special ammo · Healing · Toolbox · Crate · Trait · Money
 
 1. Click an icon to pick it up. It turns red.
 2. Click the map to place it. Click again to place as many as you want.

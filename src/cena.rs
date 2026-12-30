@@ -8,7 +8,7 @@ use crate::encaixe::{Lugar, INTEIRO};
 
 /// Lado da imagem do mapa: as posições dos pontos são nela.
 pub const LADO: f64 = 2048.0;
-pub const MARCAS: [&str; 10] = ["inimigo", "armadilha", "barril", "municao", "especial", "cura", "ferramentas", "caixa", "traco", "dinheiro"];
+pub const MARCAS: [&str; 10] = ["inimigo", "armadilha", "xp", "municao", "especial", "cura", "ferramentas", "caixa", "traco", "dinheiro"];
 pub const CAMADAS: [&str; 2] = ["principal", "evento"];
 
 /// Um dos quatro mapas.

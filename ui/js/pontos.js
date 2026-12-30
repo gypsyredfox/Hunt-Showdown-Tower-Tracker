@@ -13,7 +13,7 @@ const SVG = {
   evento: GIFT,
 };
 /** Marcadores livres do mapa por cima do jogo, na ordem de IDIOMAS[...].t.marcas. Só coisas que o jogo não desenha no mapa. */
-const MARCAS = ["inimigo", "armadilha", "barril", "municao", "especial", "cura", "ferramentas", "caixa", "traco", "dinheiro"];
+const MARCAS = ["inimigo", "armadilha", "xp", "municao", "especial", "cura", "ferramentas", "caixa", "traco", "dinheiro"];
 /** Foto do lugar no jogo; null nas torres que ainda não têm. */
 const foto = (k, c, i) => c === "principal" && (MAPS[k].semFoto || []).includes(i + 1) ? null
   : `fotos/${k}_${c === "evento" ? "p" : "t"}${String(i + 1).padStart(2, "0")}.webp`;

@@ -92,7 +92,7 @@ Bom saber:
 
 A fileira de ícones acima dos nomes dos mapas serve para anotar o que você viu na partida:
 
-Caçador inimigo · Armadilha · Barril explosivo · Munição · Munição especial · Cura · Caixa de ferramentas · Caixa · Característica · Dinheiro
+Caçador inimigo · Armadilha · Envelope de XP · Munição · Munição especial · Cura · Caixa de ferramentas · Caixa · Característica · Dinheiro
 
 1. Clique em um ícone para pegar. Ele fica vermelho.
 2. Clique no mapa para colocar. Clique de novo para colocar quantos quiser.
