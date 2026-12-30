@@ -75,7 +75,7 @@ Com o programa aberto, aperte **Tab** no jogo, como você já faz para abrir o m
 - **Clique para marcar:** clique na torre ou no presente quando passar por ele, e clique de novo para desfazer. Passe o mouse por cima para ver a foto do lugar. O que você marca aqui aparece também na janela principal quando você voltar a usá-la, e vice-versa.
 - **Zoom e arrasto:** use o mapa do jogo normalmente. Os pontos acompanham o mapa e continuam do mesmo tamanho. Em um zoom muito rápido, eles somem por um instante e voltam no lugar.
 - **Seus marcadores:** coloque quantos quiser, em qualquer lugar do mapa. Veja [abaixo](#seus-marcadores).
-- **Resetar mapa:** o botão abaixo dos nomes dos mapas limpa o mapa selecionado, inclusive os seus marcadores, como explicado na [seção 7](#7-começar-uma-partida-nova).
+- **Resetar mapa:** o botão abaixo dos nomes dos mapas limpa o mapa selecionado, inclusive os seus marcadores, como explicado na [seção 7](#7-começar-uma-partida-nova). A tecla logo abaixo do **Esc** (aspas, no teclado brasileiro) faz o mesmo enquanto o mapa do jogo estiver aberto.
 - **Filtros e idioma** são os escolhidos na janela principal.
 
 Funciona com o jogo em janela, sem bordas e em tela cheia, em telas ultrawide, 16:9, 16:10 e 4:3. Aparece no monitor em que o jogo está, e só com o mapa do jogo aberto: não abre com Alt+Tab.
@@ -88,15 +88,17 @@ Bom saber:
 
 ### Seus marcadores
 
+**O jeito rápido:** clique com o botão direito no ponto exato do mapa. Os ícones abrem ali mesmo; clique em um deles e ele fica onde você clicou com o direito. Para fechar sem escolher, clique em qualquer outro lugar.
+
 A fileira de ícones acima dos nomes dos mapas serve para anotar o que você viu na partida:
 
-Caçador inimigo · Armadilha · Barril explosivo · Munição · Munição especial · Cura · Caixa de ferramentas · Armas · Característica · Dinheiro
+Caçador inimigo · Armadilha · Barril explosivo · Munição · Munição especial · Cura · Caixa de ferramentas · Caixa · Característica · Dinheiro
 
 1. Clique em um ícone para pegar. Ele fica vermelho.
 2. Clique no mapa para colocar. Clique de novo para colocar quantos quiser.
 3. Clique no ícone mais uma vez para guardar, ou escolha outro.
 
-![Marcadores de inimigo, armadilha, munição e outros no mapa do jogo](docs/prints/pt/09-markers.jpg)
+![Menu do botão direito e marcadores no mapa do jogo](docs/prints/pt/09-markers.jpg)
 
 - **Tirar um:** clique no marcador no mapa. Passe o mouse por cima para ver o que ele é.
 - **Tirar todos:** **Resetar mapa** apaga os marcadores do mapa aberto, junto com as torres e os presentes.
@@ -148,7 +150,7 @@ Clique em **Resetar mapa**. Ele limpa só o mapa aberto, e só o que os filtros 
 
 Os [marcadores que você colocou](#seus-marcadores) nesse mapa são sempre apagados.
 
-Os outros mapas não mudam. Não dá para desfazer, então confira antes qual aba está aberta.
+Os outros mapas não mudam. Não dá para desfazer, então confira antes qual aba está aberta. Por cima do jogo, a tecla logo abaixo do **Esc** reseta o mapa na hora, sem perguntar.
 
 ## 8. Idiomas
 
@@ -208,7 +210,8 @@ O programa não tem conta, anúncio nem rastreamento de uso. Ele só acessa a in
 | Mover o mapa | Segure e arraste |
 | Ver o mapa inteiro | Dois cliques em um lugar vazio |
 | Mostrar ou esconder as torres por cima do mapa do jogo | Tab, no jogo |
-| Colocar um marcador seu no mapa do jogo | Clique em um ícone, depois no mapa |
+| Colocar um marcador seu no mapa do jogo | Clique com o direito no ponto e escolha o ícone, ou clique em um ícone do painel e depois no mapa |
+| Resetar o mapa por cima do jogo | Tecla logo abaixo do Esc, com o mapa do jogo aberto |
 | Andar pela lista de idiomas | ↑ e ↓, Enter para escolher, Esc para fechar |
 
 ## 13. Dúvidas e problemas

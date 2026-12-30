@@ -75,7 +75,7 @@ With the tracker open, press **Tab** in the game, as you always do to open the m
 - **Click to mark:** click a tower or gift when you pass by it, and click again to undo. Hover over it to see the photo of the spot. What you mark here also shows in the main window the next time you use it, and the other way around.
 - **Zoom and drag:** use the game map as usual. The markers follow it and keep the same size. In a very quick zoom they disappear for an instant and come back in place.
 - **Your own markers:** drop as many as you want, anywhere on the map. See [below](#your-own-markers).
-- **Reset map:** the button below the map names clears the selected map, including your markers, as explained in [section 7](#7-starting-a-new-match).
+- **Reset map:** the button below the map names clears the selected map, including your markers, as explained in [section 7](#7-starting-a-new-match). The key right below **Esc** does the same while the game map is open.
 - **Filters and language** are the ones chosen in the main window.
 
 It works in windowed, borderless and fullscreen modes, on ultrawide, 16:9, 16:10 and 4:3 screens. It appears on the monitor where the game is, and only with the game map open: it does not open with Alt+Tab.
@@ -88,15 +88,17 @@ Good to know:
 
 ### Your own markers
 
+**The quick way:** right-click the exact spot on the map. The icons open right there; click one and it is placed where you right-clicked. Click anywhere else to close them.
+
 The row of icons above the map names lets you note what you saw in the match:
 
-Enemy hunter · Trap · Explosive barrel · Ammo · Special ammo · Healing · Toolbox · Weapons · Trait · Money
+Enemy hunter · Trap · Explosive barrel · Ammo · Special ammo · Healing · Toolbox · Crate · Trait · Money
 
 1. Click an icon to pick it up. It turns red.
 2. Click the map to place it. Click again to place as many as you want.
 3. Click the icon once more to put it away, or choose another one.
 
-![Enemy, trap, ammo and other markers placed on the game map](docs/prints/en/09-markers.jpg)
+![Right-click menu and markers placed on the game map](docs/prints/en/09-markers.jpg)
 
 - **Remove one:** click the marker on the map. Hover over it to see what it is.
 - **Remove all:** **Reset map** clears the markers of the open map, together with its towers and gifts.
@@ -148,7 +150,7 @@ Click **Reset map**. It clears only the open map, and only what the filters are 
 
 The [markers you placed](#your-own-markers) on that map are always cleared.
 
-The other maps are not touched. There is no undo, so check which tab is open first.
+The other maps are not touched. There is no undo, so check which tab is open first. Over the game, the key right below **Esc** resets the map right away, without asking.
 
 ## 8. Languages
 
@@ -208,7 +210,8 @@ The program has no account, ads or usage tracking. Its only internet access is t
 | Move the map | Hold and drag |
 | Show the whole map | Double-click an empty spot |
 | Show or hide the towers over the game map | Tab, in the game |
-| Place your own marker over the game map | Click an icon, then the map |
+| Place your own marker over the game map | Right-click the spot and choose an icon, or click an icon in the panel, then the map |
+| Reset the map over the game | The key right below Esc, with the game map open |
 | Move through the language list | ↑ and ↓, Enter to choose, Esc to close |
 
 ## 13. Questions and problems

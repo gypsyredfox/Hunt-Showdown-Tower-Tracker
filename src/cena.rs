@@ -8,7 +8,7 @@ use crate::encaixe::{Lugar, INTEIRO};
 
 /// Lado da imagem do mapa: as posições dos pontos são nela.
 pub const LADO: f64 = 2048.0;
-pub const MARCAS: [&str; 10] = ["inimigo", "armadilha", "barril", "municao", "especial", "cura", "ferramentas", "armas", "traco", "dinheiro"];
+pub const MARCAS: [&str; 10] = ["inimigo", "armadilha", "barril", "municao", "especial", "cura", "ferramentas", "caixa", "traco", "dinheiro"];
 pub const CAMADAS: [&str; 2] = ["principal", "evento"];
 
 /// Um dos quatro mapas.
@@ -83,6 +83,8 @@ pub enum Alvo {
     Tipo(usize),
     Mapa(usize),
     Limpar,
+    /// Marcador do menu do botão direito.
+    Opcao(usize),
 }
 
 /// Se dá para confiar no lugar do mapa.
@@ -139,6 +141,28 @@ impl Medidas {
     }
 }
 
+/// Menu do botão direito: os marcadores ao lado do ponto clicado.
+#[derive(Clone, Copy)]
+pub struct Menu {
+    /// O ponto clicado, no desenho do mapa (0 a 2048) e na área do jogo.
+    pub no: (f64, f64),
+    pub em: (f32, f32),
+    pub caixa: Caixa,
+}
+impl Menu {
+    /// Duas fileiras de cinco, com o nome embaixo; abre para o lado em que cabe dentro do mapa.
+    fn novo(no: (f64, f64), (x, y): (f32, f32), med: &Medidas) -> Menu {
+        let (q, u) = (med.mapa, med.u);
+        let (w, h, folga) = (292.0 * u, 154.0 * u, 16.0 * u);
+        let lado = |p: f32, t: f32, fim: f32| if p + folga + t > fim { p - folga - t } else { p + folga };
+        let caixa = Caixa::nova(lado(x, w, q.x + q.w).round(), lado(y, h, q.y + q.w).round(), w.ceil(), h.ceil());
+        Menu { no, em: (x, y), caixa }
+    }
+    fn opcao(&self, i: usize, u: f32) -> Caixa {
+        Caixa::nova(self.caixa.x + (12.0 + 55.0 * (i % 5) as f32) * u, self.caixa.y + (12.0 + 55.0 * (i / 5) as f32) * u, 48.0 * u, 48.0 * u)
+    }
+}
+
 pub struct Cena {
     pub m: Modelo,
     pub med: Medidas,
@@ -147,10 +171,11 @@ pub struct Cena {
     pub sobre: Option<Alvo>,
     /// Marcador escolhido no painel.
     pub na_mao: Option<usize>,
+    pub menu: Option<Menu>,
 }
 impl Cena {
     pub fn nova(m: Modelo, altura: i32) -> Cena {
-        Cena { m, med: Medidas::novas(altura), lugar: INTEIRO, certeza: Certeza::Sei, sobre: None, na_mao: None }
+        Cena { m, med: Medidas::novas(altura), lugar: INTEIRO, certeza: Certeza::Sei, sobre: None, na_mao: None, menu: None }
     }
     pub fn mapa(&self) -> &Mapa {
         &self.m.mapas[self.m.atual]
@@ -165,6 +190,17 @@ impl Cena {
     pub fn fracao(&self, x: f64, y: f64) -> (f64, f64) {
         let q = self.med.mapa;
         ((x - q.x as f64) / q.w as f64, (y - q.y as f64) / q.w as f64)
+    }
+    /// O ponto do desenho do mapa (0 a 2048) que está neste lugar da tela. Sem saber onde o mapa está, nenhum.
+    pub fn no_mapa(&self, x: f64, y: f64) -> Option<(f64, f64)> {
+        let (px, py) = self.fracao(x, y);
+        let no = |v: f64| (v.clamp(0.0, 1.0) * LADO * 10.0).round() / 10.0;
+        (self.confia() && (0.0..=1.0).contains(&px) && (0.0..=1.0).contains(&py)).then(|| (no((px - self.lugar.x) / self.lugar.z), no((py - self.lugar.y) / self.lugar.z)))
+    }
+    pub fn abrir_menu(&mut self, x: f64, y: f64) -> bool {
+        let Some(no) = self.no_mapa(x, y) else { return false };
+        (self.menu, self.na_mao, self.sobre) = (Some(Menu::novo(no, (x as f32, y as f32), &self.med)), None, None);
+        true
     }
     /// Onde cada coisa aparece, na ordem em que é desenhada: (o quê, fração x, fração y, diâmetro).
     fn pecas(&self) -> Vec<(Alvo, f64, f64, f32)> {
@@ -187,6 +223,10 @@ impl Cena {
     /// O que está sob o mouse. Com um marcador na mão, o clique em cima de uma torre coloca o marcador.
     pub fn alvo(&self, x: f32, y: f32) -> Option<Alvo> {
         let (m, q) = (&self.med, self.med.mapa);
+        // com o menu aberto, só ele responde
+        if let Some(n) = &self.menu {
+            return (0..MARCAS.len()).find(|i| n.opcao(*i, m.u).tem(x, y)).map(Alvo::Opcao);
+        }
         if let Some(i) = m.tipos.iter().position(|c| c.tem(x, y)) {
             return Some(Alvo::Tipo(i));
         }
@@ -234,8 +274,52 @@ impl Cena {
                     _ => {}
                 }
             }
+            // mira no ponto exato em que o marcador vai ficar
+            if let Some(n) = &self.menu {
+                let (x, y, g) = (n.em.0 - q.x.floor(), n.em.1 - q.y.floor(), (2.0 * u).max(1.5));
+                for (e, k) in [(1.0, cor(0x000000, 0.8)), (0.0, cor(0xffffff, 1.0))] {
+                    for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
+                        let (l, c) = (8.0 * u, 8.0 * u); // comprimento do braço e distância do centro ao meio dele
+                        let (w, h) = if dx != 0.0 { (l, g) } else { (g, l) };
+                        t.encher(Caixa::nova(x + dx * c - w / 2.0, y + dy * c - h / 2.0, w, h).cresce(e), k);
+                    }
+                }
+            }
             Ok(())
         })
+    }
+    /// O menu do botão direito: (lugar na área do jogo, imagem). Usa a mesma janela da dica.
+    pub fn desenhar_menu(&self, p: &Pintor) -> Option<(Caixa, Folha)> {
+        let (n, u) = (self.menu.as_ref()?, self.med.u);
+        let c = n.caixa;
+        let f = Folha::nova(c.w as i32, c.h as i32)?;
+        p.desenhar(&f, |t| {
+            let todo = Caixa::nova(0.0, 0.0, c.w, c.h);
+            t.encher(todo, cor(0x0c1013, 0.95));
+            t.borda(todo, 1.0, cor(0xdae2e4, 0.25));
+            let mut escolhido = None;
+            for i in 0..MARCAS.len() {
+                let b = n.opcao(i, u);
+                let (b, sobre) = (Caixa { x: b.x - c.x, y: b.y - c.y, ..b }, self.sobre == Some(Alvo::Opcao(i)));
+                t.encher(b, if sobre { cor(0x7f1b1d, 1.0) } else { cor(0xdae2e4, 0.05) });
+                t.borda(b, 1.0, if sobre { cor(0xffffff, 1.0) } else { cor(0xdae2e4, 0.2) });
+                t.icone(i, b.cresce(-(5.0 * u + 1.0)), if sobre { 1.0 } else { 0.86 })?;
+                if sobre {
+                    escolhido = Some(i);
+                }
+            }
+            let nome = escolhido.and_then(|i| self.m.textos["marcas"][i].as_str()).unwrap_or(self.m.t("escolher"));
+            let texto = |tam: f32| p.texto(&self.m.lingua, nome, tam, 0.0, 26.0 * u, None);
+            let mut txt = texto(20.0 * u)?;
+            let cabe = c.w - 16.0 * u;
+            if Pintor::largura(&txt) > cabe {
+                txt = texto(20.0 * u * cabe / Pintor::largura(&txt))?;
+            }
+            t.escrever(&txt, (c.w - Pintor::largura(&txt)) / 2.0, 121.0 * u, if escolhido.is_some() { CLARA } else { APAGADA });
+            Ok(())
+        })
+        .ok()?;
+        Some((c, f))
     }
 
     pub fn desenhar_painel(&self, p: &Pintor, f: &Folha) -> Result<()> {

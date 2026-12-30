@@ -467,7 +467,7 @@ const paraMapa = () => {
   const v = {};
   for (const c of LISTA) { v[c] = {}; for (const k of ORDER) v[c][k] = [...state[c][k].visited]; }
   const alto = k => t(k).toLocaleUpperCase(lingua), textos = { resetar: t("resetar"), realinhar: t("realinhar"), semFoto: t("semFoto"), marcas: IDIOMAS[lingua].t.marcas.map(m => m.toLocaleUpperCase(lingua)) };
-  for (const k of ["torre", "presente", "visitada", "coletado", "clique", "colocar", "tirar"]) textos[k] = alto(k);
+  for (const k of ["torre", "presente", "visitada", "coletado", "clique", "colocar", "tirar", "escolher"]) textos[k] = alto(k);
   const mapas = ORDER.map(k => ({ chave: k, nome: MAPS[k].label, arquivo: MAPS[k].file, torres: MAPS[k].torres, presentes: MAPS[k].presentes, semFoto: MAPS[k].semFoto || [] }));
   invoke("mapa_estado", { dados: { mapa: current, filtros, lingua, v, marcas, mapas, textos } }).catch(() => {});
 };

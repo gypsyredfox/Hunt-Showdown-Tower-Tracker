@@ -44,6 +44,9 @@ fn desenha_casos() {
             cena.certeza = Certeza::Aviso;
         }
         cena.na_mao = c["na_mao"].as_u64().map(|n| n as usize);
+        if let Some(m) = c["menu"].as_array() {
+            assert!(cena.abrir_menu(m[0].as_f64().unwrap(), m[1].as_f64().unwrap()));
+        }
         if let Some(m) = c["mouse"].as_array() {
             cena.sobre = cena.alvo(m[0].as_f64().unwrap() as f32, m[1].as_f64().unwrap() as f32);
         }
@@ -62,7 +65,7 @@ fn desenha_casos() {
         guardar(&format!("{p}/{n}_1.bin"), &b, cena.med.painel().x.floor() as i32, cena.med.painel().y.floor() as i32);
         let t = std::time::Instant::now();
         let _ = fs::remove_file(format!("{p}/{n}_2.bin"));
-        if let Some((q, f)) = cena.desenhar_dica(&mut pintor) {
+        if let Some((q, f)) = if cena.menu.is_some() { cena.desenhar_menu(&pintor) } else { cena.desenhar_dica(&mut pintor) } {
             guardar(&format!("{p}/{n}_2.bin"), &f, q.x as i32, q.y as i32);
         }
         println!("{n}: abrir {abrir:?} mapa {tm:?} mapa de novo {tm2:?} painel {tp:?} dica {:?} sobre {:?}", t.elapsed(), cena.sobre);

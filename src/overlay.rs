@@ -468,6 +468,9 @@ struct Mapa {
     passos: u32,
     /// Onde o botão esquerdo foi apertado, enquanto está apertado.
     aperto: Option<Ponto>,
+    /// Onde o botão direito foi apertado.
+    direito: Option<Ponto>,
+    aspas: bool,
     arrasto: bool,
     avisou: Instant,
     foto_ja: Option<Instant>,
@@ -582,6 +585,10 @@ impl Mapa {
     fn posicionar(&mut self) {
         if let Some(c) = &mut self.cena {
             if (c.lugar, c.certeza) != (self.lugar, self.certeza) {
+                if c.menu.is_some() && (c.lugar.z != self.lugar.z || self.certeza != Certeza::Sei) {
+                    (c.menu, c.sobre) = (None, None); // o mapa mudou de lugar embaixo do menu
+                    self.sujo[2] = true;
+                }
                 (c.lugar, c.certeza) = (self.lugar, self.certeza);
                 self.sujo[0] = true;
             }
@@ -604,7 +611,7 @@ impl Mapa {
             }
         }
         if sujo[2] {
-            match c.desenhar_dica(p) {
+            match if c.menu.is_some() { c.desenhar_menu(p) } else { c.desenhar_dica(p) } {
                 Some((q, f)) => {
                     let (x, y) = em(q);
                     self.janelas[2].pintar(&f, x, y);
@@ -642,7 +649,7 @@ impl Mapa {
     fn trocar_mapa(&mut self, k: usize) {
         let Some(c) = &mut self.cena else { return };
         if c.m.atual != k {
-            (c.m.atual, c.sobre) = (k, None);
+            (c.m.atual, c.sobre, c.menu) = (k, None, None);
             self.sujo = [true; 3];
             let chave = c.mapa().chave.clone();
             self.mudou("mapa-troca", json!({ "mapa": chave }));
@@ -655,13 +662,25 @@ impl Mapa {
             return;
         }
         let chave = c.mapa().chave.clone();
+        // com o menu aberto, o clique escolhe o marcador ou só fecha o menu
+        if let Some(n) = c.menu {
+            let t = match c.alvo(x as f32 + 0.5, y as f32 + 0.5) {
+                Some(Alvo::Opcao(t)) => Some(t),
+                _ if n.caixa.tem(x as f32 + 0.5, y as f32 + 0.5) => return, // entre um ícone e outro
+                _ => None,
+            };
+            (c.menu, c.sobre) = (None, None);
+            self.sujo = [true; 3];
+            if let Some(t) = t {
+                c.mapa_mut().marcas.push((t, n.no.0, n.no.1));
+                self.mudou("mapa-poe", json!({ "mapa": chave, "m": [MARCAS[t], n.no.0, n.no.1] }));
+            }
+            return self.apontar(Some((x, y)));
+        }
         let aviso = match c.alvo(x as f32 + 0.5, y as f32 + 0.5) {
             None => {
-                let (px, py) = c.fracao(x as f64 + 0.5, y as f64 + 0.5);
                 // sem saber o lugar do mapa, não coloca
-                let (Some(t), true) = (c.na_mao, agora && (0.0..=1.0).contains(&px) && (0.0..=1.0).contains(&py)) else { return };
-                let no = |v: f64| (v.clamp(0.0, 1.0) * LADO * 10.0).round() / 10.0;
-                let (mx, my) = (no((px - c.lugar.x) / c.lugar.z), no((py - c.lugar.y) / c.lugar.z));
+                let (Some(t), true, Some((mx, my))) = (c.na_mao, agora, c.no_mapa(x as f64 + 0.5, y as f64 + 0.5)) else { return };
                 c.mapa_mut().marcas.push((t, mx, my));
                 Some(("mapa-poe", json!({ "mapa": chave, "m": [MARCAS[t], mx, my] })))
             }
@@ -673,14 +692,8 @@ impl Mapa {
                 c.mapa_mut().marcas.remove(i);
                 Some(("mapa-tira", json!({ "mapa": chave, "i": i })))
             }
-            Some(Alvo::Limpar) => {
-                // como na janela principal: só o que está à vista
-                let f = c.m.filtros;
-                let m = c.mapa_mut();
-                (0..2).filter(|k| f[*k]).for_each(|k| m.feitos[k].clear());
-                m.marcas.clear();
-                Some(("mapa-limpa", json!({ "mapa": chave })))
-            }
+            Some(Alvo::Limpar) => return self.limpar(),
+            Some(Alvo::Opcao(_)) => return,
             Some(Alvo::Mapa(k)) => return self.trocar_mapa(k),
             Some(Alvo::Ponto(k, i)) => {
                 let v = &mut c.mapa_mut().feitos[k];
@@ -699,6 +712,47 @@ impl Mapa {
             self.mudou(oque, dados);
         }
         self.apontar(Some((x, y)));
+    }
+
+    /// Resetar o mapa: pelo botão do painel ou pela tecla abaixo do Esc.
+    fn limpar(&mut self) {
+        let Some(c) = self.cena.as_mut().filter(|_| self.a_vista) else { return };
+        // como na janela principal: só o que está à vista
+        let f = c.m.filtros;
+        let m = c.mapa_mut();
+        (0..2).filter(|k| f[*k]).for_each(|k| m.feitos[k].clear());
+        m.marcas.clear();
+        let chave = m.chave.clone();
+        (c.sobre, c.menu) = (None, None);
+        self.sujo = [true; 3];
+        self.mudou("mapa-limpa", json!({ "mapa": chave }));
+        self.mouse = Ponto { x: i32::MIN, y: 0 }; // confere de novo o que está sob o mouse
+    }
+    /// A tecla abaixo do Esc (aspas no teclado brasileiro), com o mapa aberto.
+    fn tecla_limpar(&mut self, baixo: bool) {
+        let nova = baixo && !self.aspas;
+        self.aspas = baixo;
+        if nova && self.estado == Estado::Aberto && !apertada(ALT) && !apertada(WIN_E) && !apertada(WIN_D) {
+            self.limpar();
+        }
+    }
+    fn fechar_menu(&mut self) {
+        if let Some(c) = self.cena.as_mut().filter(|c| c.menu.is_some()) {
+            (c.menu, c.sobre) = (None, None);
+            self.sujo = [true; 3];
+        }
+    }
+    /// Botão direito no mapa: os marcadores para colocar bem ali. O programa só ouve o clique, que continua sendo do jogo.
+    fn clicar_direito(&mut self, x: i32, y: i32) {
+        let Some(c) = self.cena.as_mut().filter(|_| self.a_vista && self.certeza == Certeza::Sei) else { return };
+        if c.menu.is_some_and(|n| n.caixa.tem(x as f32 + 0.5, y as f32 + 0.5)) {
+            return;
+        }
+        let abriu = c.abrir_menu(x as f64 + 0.5, y as f64 + 0.5);
+        if !abriu {
+            return self.fechar_menu();
+        }
+        self.sujo = [true; 3];
     }
 
     // ---------- zoom e arrasto ----------
@@ -888,11 +942,24 @@ impl Mapa {
         }
     }
     fn mouse(&mut self, botoes: u16, valor: i16) {
-        if self.estado != Estado::Aberto || (botoes == 0 && self.aperto.is_none()) {
+        if self.estado != Estado::Aberto {
+            self.direito = None;
+            return;
+        }
+        if botoes == 0 && self.aperto.is_none() {
             return;
         }
         let p = cursor().1;
         let (x, y) = self.local(p);
+        if botoes & 4 != 0 {
+            self.direito = Some(p);
+        }
+        if botoes & 8 != 0 {
+            // apertar e soltar no mesmo lugar
+            if self.direito.take().is_some_and(|d| (p.x - d.x).abs() <= 3 && (p.y - d.y).abs() <= 3) && self.aperto.is_none() {
+                self.clicar_direito(x, y);
+            }
+        }
         if botoes & 1 != 0 {
             self.aperto = Some(p);
             self.arrasto = false;
@@ -901,6 +968,7 @@ impl Mapa {
             let (ax, ay) = self.local(a);
             if !self.arrasto && ((p.x - a.x).abs() > 3 || (p.y - a.y).abs() > 3) {
                 self.arrasto = true;
+                self.fechar_menu();
                 self.passos += 1;
                 self.foto_ja = Some(Instant::now() + Duration::from_millis(60)); // o mapa está mesmo andando?
             }
@@ -1009,6 +1077,8 @@ impl Mapa {
         }
         let u = |i: usize| (b[i / 4] >> (16 * (i % 4))) as u16; // palavras de 16 bits; o cabeçalho ocupa 12
         match b[0] as u32 {
+            // pela posição, e não pela letra: a tecla abaixo do Esc muda de letra em cada teclado
+            1 if u(12) == 0x29 && u(13) & 6 == 0 => self.tecla_limpar(u(13) & 1 == 0),
             1 => self.tecla(u(15), u(13) & 1 == 0),
             0 => self.mouse(u(14), u(15) as i16),
             _ => {}
@@ -1077,7 +1147,7 @@ pub fn iniciar(app: &AppHandle) {
         });
         let mut mapa = Mapa {
             app, caixa, estado: Estado::Fechado, tab: false, r: false, area: Ret::default(), mouse: Ponto::default(), pid: 0, inicio: Instant::now(), passos: 0,
-            aperto: None, arrasto: false, avisou: Instant::now(), foto_ja: None, foto_em: None, outra_foto: false,
+            aperto: None, direito: None, aspas: false, arrasto: false, avisou: Instant::now(), foto_ja: None, foto_em: None, outra_foto: false,
             janelas: [Janela::nova(), Janela::nova(), Janela::nova()], pintor: None, folhas: [None, None], cena: None, sujo: [false; 3], a_vista: false, dica: None,
             vez: 0, ultimo: 0, t_ultimo: -1e9, no_abrir: 0, visto: false, real: None, fotos: 0, procurou: 0, certo: INTEIRO, lugar: INTEIRO, certeza: Certeza::Sei,
             giros: Vec::new(), puxa: None, casos, respostas,
@@ -1096,6 +1166,8 @@ pub fn iniciar(app: &AppHandle) {
                     }
                 }
                 MODELO_NOVO => mapa.modelo_novo(),
+                #[cfg(feature = "prova")]
+                0x8010 if m.w == 0x129 => mapa.tecla_limpar(m.l != 0),
                 #[cfg(feature = "prova")]
                 0x8010 => mapa.tecla(m.w as u16, m.l != 0),
                 #[cfg(feature = "prova")]
