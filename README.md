@@ -72,7 +72,7 @@ With the tracker open, press **Tab** in the game, as you always do to open the m
 ![Towers and gifts over the game map](docs/prints/en/08-overlay.jpg)
 
 - **Right map by itself:** the program recognizes which of the four maps is on screen and selects it. You can also choose another one in the panel in the bottom right corner.
-- **Click to mark:** click a tower or gift when you pass by it, and click again to undo. Hover over it to see the photo of the spot. What you mark here also shows in the main window, and the other way around.
+- **Click to mark:** click a tower or gift when you pass by it, and click again to undo. Hover over it to see the photo of the spot. What you mark here also shows in the main window the next time you use it, and the other way around.
 - **Zoom and drag:** use the game map as usual. The markers follow it and keep the same size. In a very quick zoom they disappear for an instant and come back in place.
 - **Your own markers:** drop as many as you want, anywhere on the map. See [below](#your-own-markers).
 - **Reset map:** the button below the map names clears the selected map, including your markers, as explained in [section 7](#7-starting-a-new-match).
@@ -168,6 +168,8 @@ The window adjusts to the monitor it is on, whatever the size or resolution. On 
 
 You can resize the window however you like. The program remembers the size for each monitor separately, and reopens where you left it. If that monitor is no longer connected, it opens on the main one.
 
+A few seconds after the game comes to the front, the main window pauses and shows a still picture of itself. Move the mouse over it or click it, and it is back in about a second, with everything you marked over the game. The map over the game keeps working while the window is paused.
+
 <img src="docs/prints/en/05-vertical.jpg" alt="The program on a vertical monitor" width="480">
 
 ## 10. Updates
@@ -228,6 +230,9 @@ Check that the tracker is open and has no pending update, and that Tab is the ma
 
 **Can I open two windows?**
 No. Opening it again brings the open window to the front.
+
+**I marked a tower over the game and the main window didn't change.**
+The window is paused while you play. Move the mouse over it and it updates: see [section 9](#9-monitors-and-window-size).
 
 **It doesn't open, or the window is blank.**
 The program needs Microsoft Edge WebView2. It comes with Windows 11 and is present on most Windows 10 computers. If it is missing, install it from the [Microsoft page](https://developer.microsoft.com/microsoft-edge/webview2/).

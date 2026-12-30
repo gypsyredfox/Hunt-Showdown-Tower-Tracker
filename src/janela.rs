@@ -7,7 +7,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
+use tauri::{Monitor, PhysicalPosition, PhysicalSize, Window, WindowEvent};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 struct Ret {
@@ -34,7 +34,7 @@ fn chave(m: &Monitor) -> String {
     let (p, s) = (m.position(), m.size());
     format!("{}x{}@{},{}*{:.2}", s.width, s.height, p.x, p.y, m.scale_factor())
 }
-fn atual(w: &WebviewWindow) -> Option<Ret> {
+fn atual(w: &Window) -> Option<Ret> {
     let (p, s) = (w.outer_position().ok()?, w.outer_size().ok()?);
     Some(Ret { x: p.x, y: p.y, w: s.width as i32, h: s.height as i32 })
 }
@@ -52,7 +52,7 @@ fn ideal(a: Ret, escala: f64) -> (i32, i32) {
 }
 
 /// Põe a janela com este tamanho externo dentro da área útil, perto de onde ela já está.
-fn aplicar(w: &WebviewWindow, a: Ret, tam: (i32, i32), perto: Option<(i32, i32)>) {
+fn aplicar(w: &Window, a: Ret, tam: (i32, i32), perto: Option<(i32, i32)>) {
     let (tw, th) = (tam.0.min(a.w), tam.1.min(a.h));
     let (x, y) = perto.unwrap_or((a.x + (a.w - tw) / 2, a.y + (a.h - th) / 2));
     let x = x.clamp(a.x, a.x + a.w - tw);
@@ -75,7 +75,7 @@ fn ler() -> Value {
     std::fs::read_to_string(arquivo()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_else(|| json!({}))
 }
 
-pub fn iniciar(w: WebviewWindow) {
+pub fn iniciar(w: Window) {
     let salvo = ler();
     let mut tamanhos: BTreeMap<String, (i32, i32)> = BTreeMap::new();
     if let Some(m) = salvo["tamanhos"].as_object() {
@@ -109,7 +109,7 @@ pub fn iniciar(w: WebviewWindow) {
 
 /// Acompanha a janela: troca de monitor, tela girada e tamanho escolhido pelo usuário.
 /// Dorme até a janela se mexer; sem isso, só confere a cada 5 s se a tela mudou de resolução ou de posição.
-fn vigiar(w: WebviewWindow, mut tamanhos: BTreeMap<String, (i32, i32)>, avisos: Receiver<()>) {
+fn vigiar(w: Window, mut tamanhos: BTreeMap<String, (i32, i32)>, avisos: Receiver<()>) {
     let mut monitor = w.current_monitor().ok().flatten().map(|m| (chave(&m), area(&m)));
     let mut antes = atual(&w);
     let mut era_max = w.is_maximized().unwrap_or(false);
@@ -120,6 +120,12 @@ fn vigiar(w: WebviewWindow, mut tamanhos: BTreeMap<String, (i32, i32)>, avisos: 
             std::thread::sleep(Duration::from_millis(250));
             if avisos.try_iter().count() > 0 {
                 calma = 0;
+            }
+        } else if crate::pagina::dormindo() {
+            // com o jogo na frente, nem isso: só acorda se a janela se mexer
+            match avisos.recv() {
+                Ok(()) => calma = 0,
+                Err(_) => return,
             }
         } else {
             match avisos.recv_timeout(Duration::from_secs(5)) {

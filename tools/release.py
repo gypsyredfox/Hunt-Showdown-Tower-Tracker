@@ -42,7 +42,7 @@ ASSET = "Hunt-Showdown-Towers.exe"  # não mudar: as versões já instaladas pro
 APK = "Hunt-Showdown-Towers.apk"  # idem, no app Android
 REPO = "Hunt-Showdown-Tower-Tracker"
 SYNC_FILES = ["build.rs", "Cargo.toml", "Cargo.lock", "tauri.conf.json"]
-SYNC_DIRS = ["src", "ui", "icons", "capabilities", "vendor"]
+SYNC_DIRS = ["src", "ui", "icons", "capabilities", "vendor", "fontes"]
 # o programa é só visual: nada disto pode existir no EXE (simular teclas, entrar em outro programa ou ler a memória dele)
 PROIBIDAS = ["SendInput", "keybd_event", "mouse_event", "ReadProcessMemory", "WriteProcessMemory", "VirtualAllocEx",
              "CreateRemoteThread", "SetWindowsHookEx", "QueueUserAPC", "AttachThreadInput", "NtCreateThreadEx", "DebugActiveProcess"]

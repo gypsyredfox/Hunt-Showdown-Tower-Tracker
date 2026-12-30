@@ -33,6 +33,7 @@ function traduzir() {
   if (!$("upd-btn").disabled) $("upd-txt").textContent = t("agora");
   if (lado) { drawDots(); fit(); }   // o cabeçalho pode mudar de altura
   if ($("virada")) festejar();
+  paraMapa();   // os textos do mapa por cima do jogo
 }
 function abrirIdiomas(abrir) {
   $("lingua").classList.toggle("aberta", abrir);
@@ -458,16 +459,26 @@ if (T) {
   document.documentElement.addEventListener("mouseleave", () => mouse(false));
 }
 
-// ---------- mapa por cima do jogo (overlay.html) ----------
-// Quem guarda o progresso é esta página: o mapa recebe o estado pronto e só pede as mudanças.
+// ---------- mapa por cima do jogo (src/overlay.rs) ----------
+// Quem desenha o mapa é o programa; ele recebe daqui o progresso, os pontos e os textos e pede as mudanças de volta.
+// Com esta página fechada (src/pagina.rs), as mudanças vão direto para o arquivo.
 const paraMapa = () => {
   if (!T || !lado) return;
   const v = {};
   for (const c of LISTA) { v[c] = {}; for (const k of ORDER) v[c][k] = [...state[c][k].visited]; }
-  T.event.emitTo("overlay", "mapa-estado", { mapa: current, filtros, lingua, v, marcas }).catch(() => {});
+  const alto = k => t(k).toLocaleUpperCase(lingua), textos = { resetar: t("resetar"), realinhar: t("realinhar"), semFoto: t("semFoto"), marcas: IDIOMAS[lingua].t.marcas.map(m => m.toLocaleUpperCase(lingua)) };
+  for (const k of ["torre", "presente", "visitada", "coletado", "clique", "colocar", "tirar"]) textos[k] = alto(k);
+  const mapas = ORDER.map(k => ({ chave: k, nome: MAPS[k].label, arquivo: MAPS[k].file, torres: MAPS[k].torres, presentes: MAPS[k].presentes, semFoto: MAPS[k].semFoto || [] }));
+  invoke("mapa_estado", { dados: { mapa: current, filtros, lingua, v, marcas, mapas, textos } }).catch(() => {});
 };
 if (T) {
-  T.event.listen("mapa-pede", paraMapa);
+  // o Hunt está na frente: grava o que falta, tira da tela o que ficaria velho numa imagem parada e fecha
+  T.event.listen("vai-dormir", () => {
+    window.flushSave(); $("tip").classList.remove("show"); abrirIdiomas(false); document.activeElement.blur();
+    document.documentElement.classList.add("dorme");
+    setTimeout(() => invoke("pagina_dormir").catch(() => {}), 120);
+  });
+  T.event.listen("nao-dorme", () => document.documentElement.classList.remove("dorme"));
   T.event.listen("mapa-marca", ({ payload: { mapa, c, i } }) => {
     if (bloqueado() || !CAMADAS[c] || !MAPS[mapa] || !CAMADAS[c].pontos(mapa)[i]) return;
     const v = state[c][mapa].visited;
@@ -513,6 +524,7 @@ invoke("load_state").catch(() => "{}").then(async json => {
   fit();
   paraMapa();
   if (T) invoke("show_window").catch(() => {});   // a janela só aparece com o mapa pronto
+  setTimeout(() => document.documentElement.classList.remove("nasce"), 300);
   for (const k of ORDER) if (k !== current) new Image().src = MAPS[k].file;   // troca de mapa instantânea
   procurarAtualizacao();
   setInterval(procurarAtualizacao, 30 * 60 * 1000);

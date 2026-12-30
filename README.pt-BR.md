@@ -72,7 +72,7 @@ Com o programa aberto, aperte **Tab** no jogo, como você já faz para abrir o m
 ![Torres e presentes por cima do mapa do jogo](docs/prints/pt/08-overlay.jpg)
 
 - **Mapa certo sozinho:** o programa reconhece qual dos quatro mapas está na tela e seleciona. Você também pode escolher outro no painel do canto de baixo, à direita.
-- **Clique para marcar:** clique na torre ou no presente quando passar por ele, e clique de novo para desfazer. Passe o mouse por cima para ver a foto do lugar. O que você marca aqui aparece também na janela principal, e vice-versa.
+- **Clique para marcar:** clique na torre ou no presente quando passar por ele, e clique de novo para desfazer. Passe o mouse por cima para ver a foto do lugar. O que você marca aqui aparece também na janela principal quando você voltar a usá-la, e vice-versa.
 - **Zoom e arrasto:** use o mapa do jogo normalmente. Os pontos acompanham o mapa e continuam do mesmo tamanho. Em um zoom muito rápido, eles somem por um instante e voltam no lugar.
 - **Seus marcadores:** coloque quantos quiser, em qualquer lugar do mapa. Veja [abaixo](#seus-marcadores).
 - **Resetar mapa:** o botão abaixo dos nomes dos mapas limpa o mapa selecionado, inclusive os seus marcadores, como explicado na [seção 7](#7-começar-uma-partida-nova).
@@ -168,6 +168,8 @@ A janela se ajusta ao monitor em que está, de qualquer tamanho ou resolução. 
 
 Você pode redimensionar a janela como quiser. O programa lembra o tamanho de cada monitor separadamente e reabre onde você deixou. Se aquele monitor não estiver mais ligado, ele abre no principal.
 
+Alguns segundos depois que o jogo vai para a frente, a janela principal entra em pausa e fica como uma imagem parada. Passe o mouse por cima ou clique nela, e ela volta em cerca de um segundo, com tudo o que você marcou no jogo. O mapa por cima do jogo continua funcionando com a janela em pausa.
+
 <img src="docs/prints/pt/05-vertical.jpg" alt="O programa em um monitor na vertical" width="480">
 
 ## 10. Atualizações
@@ -228,6 +230,9 @@ Confira se o programa está aberto e sem atualização pendente, e se Tab é a t
 
 **Posso abrir duas janelas?**
 Não. Abrir de novo traz para a frente a janela que já está aberta.
+
+**Marquei uma torre no jogo e a janela principal não mudou.**
+A janela fica em pausa enquanto você joga. Passe o mouse por cima dela e ela se atualiza: veja a [seção 9](#9-monitores-e-tamanho-da-janela).
 
 **Ele não abre, ou a janela fica em branco.**
 O programa precisa do Microsoft Edge WebView2, que vem com o Windows 11 e está na maioria dos computadores com Windows 10. Se faltar, instale pela [página da Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).

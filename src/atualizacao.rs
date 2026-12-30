@@ -67,13 +67,24 @@ pub fn app_version() -> String {
     versao()
 }
 
+/// A página abre de novo a cada volta do jogo: com a resposta "está em dia", só pergunta outra vez depois de um tempo.
+static EM_DIA: std::sync::Mutex<Option<(std::time::Instant, serde_json::Value)>> = std::sync::Mutex::new(None);
+
 #[tauri::command]
 pub async fn app_update_check() -> Result<serde_json::Value, String> {
     tauri::async_runtime::spawn_blocking(|| {
+        if let Some((_, v)) = EM_DIA.lock().ok().and_then(|e| e.clone()).filter(|e| e.0.elapsed().as_secs() < 25 * 60) {
+            return Ok(v);
+        }
         let (cur, r) = (versao(), ultima()?);
-        Ok(serde_json::json!({
-            "atual": cur, "nova": r.versao, "pendente": mais_nova(&r.versao, &cur), "notas": r.notas, "traducoes": r.traducoes, "tamanho": r.tamanho
-        }))
+        let pendente = mais_nova(&r.versao, &cur);
+        let v = serde_json::json!({
+            "atual": cur, "nova": r.versao, "pendente": pendente, "notas": r.notas, "traducoes": r.traducoes, "tamanho": r.tamanho
+        });
+        if let Ok(mut e) = EM_DIA.lock() {
+            *e = (!pendente).then(|| (std::time::Instant::now(), v.clone()));
+        }
+        Ok(v)
     })
     .await
     .map_err(|e| e.to_string())?

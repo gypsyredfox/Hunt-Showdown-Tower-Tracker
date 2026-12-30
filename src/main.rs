@@ -6,9 +6,15 @@
 //! (%LOCALAPPDATA%\HuntTowerTracker\hunt_tracker_estado.json).
 
 mod atualizacao;
+mod cena;
+mod desenho;
+mod encaixe;
 mod janela;
 mod leve;
 mod overlay;
+mod pagina;
+#[cfg(test)]
+mod provas;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -42,6 +48,10 @@ fn valid(s: &str) -> bool {
 
 #[tauri::command]
 fn load_state() -> String {
+    pagina::leu_o_progresso();
+    estado_salvo()
+}
+pub fn estado_salvo() -> String {
     if let Ok(s) = fs::read_to_string(data_dir().join("estado.json")) {
         if valid(&s) {
             return s;
@@ -66,14 +76,18 @@ fn save_state(json: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn show_window(window: tauri::WebviewWindow) {
+fn show_window(app: tauri::AppHandle, window: tauri::Window) {
+    pagina::aparecer(&app);
     // Os testes automáticos rodam o EXE real sem nunca tirar o foco de um jogo.
-    if std::env::var_os("HUNT_TOWERS_HIDDEN").is_some() {
+    if std::env::var_os("HUNT_TOWERS_HIDDEN").is_some() && !cfg!(feature = "prova") {
         leve::pronta();
         return;
     }
-    let _ = window.show();
-    leve::trazer(&window);
+    // ao acordar a janela já está no lugar dela: não toma a frente de ninguém
+    if !window.is_visible().unwrap_or(false) {
+        let _ = window.show();
+        leve::trazer(&window);
+    }
     leve::pronta();
 }
 
@@ -114,7 +128,7 @@ async fn abrir_discord() -> Result<String, String> {
 
 /// O nome do programa é "Torres" em português e "Tower Tracker" nos outros idiomas.
 #[tauri::command]
-fn nomear_janela(window: tauri::WebviewWindow, portugues: bool) {
+fn nomear_janela(window: tauri::Window, portugues: bool) {
     let _ = window.set_title(if portugues { "Hunt Showdown: Torres" } else { "Hunt Showdown: Tower Tracker" });
 }
 
@@ -127,26 +141,28 @@ fn main() {
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
+            if let Some(w) = app.get_window("main") {
                 let _ = w.unminimize();
                 let _ = w.show();
+                pagina::acordar();
                 leve::trazer(&w);
             }
         }))
         .setup(|app| {
-            if let Some(w) = app.get_webview_window("main") {
+            {
+                let w = tauri::window::WindowBuilder::new(app, "main")
+                    .title("Hunt Showdown: Tower Tracker")
+                    .inner_size(1400.0, 860.0)
+                    .min_inner_size(340.0, 420.0)
+                    .center()
+                    .visible(false)
+                    .build()?;
                 nomear_janela(w.clone(), idioma_do_windows().starts_with("pt"));
                 leve::iniciar(&w);
-                let app2 = app.handle().clone();
-                w.on_window_event(move |e| {
-                    if let tauri::WindowEvent::Destroyed = e {
-                        overlay::encerrar(&app2);
-                    }
-                });
+                overlay::iniciar(app.handle());
+                pagina::iniciar(&w)?;
                 janela::iniciar(w);
             }
-            // sem ele o programa continua funcionando como sempre
-            let _ = overlay::criar(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -158,6 +174,8 @@ fn main() {
             abrir_discord,
             leve::mouse_em_cima,
             overlay::overlay_ligado,
+            overlay::mapa_estado,
+            pagina::pagina_dormir,
             atualizacao::app_version,
             atualizacao::app_update_check,
             atualizacao::app_update_install
