@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::io::{Read, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use sha2::{Digest, Sha256};
@@ -39,6 +40,17 @@ struct Versao {
     traducoes: serde_json::Value,
     sha256: String,
     tamanho: u64,
+    /// Demonstração do que mudou, pequena e dentro do próprio versao.json (data:image/webp;base64,...).
+    imagem: String,
+}
+/// Acabou de atualizar a partir de uma versão que ainda não mostrava a imagem: mostra uma vez, já aberto.
+static NOVIDADE: AtomicBool = AtomicBool::new(false);
+#[tauri::command]
+pub fn novidade(vista: bool) -> bool {
+    if vista {
+        NOVIDADE.store(false, Ordering::Relaxed);
+    }
+    NOVIDADE.load(Ordering::Relaxed)
 }
 
 /// Lê o versao.json da versão mais nova. É um download comum do GitHub, e não a API,
@@ -59,7 +71,7 @@ fn ultima() -> Result<Versao, String> {
     if sha256.len() != 64 || !sha256.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err("versão nova sem conferência".into());
     }
-    Ok(Versao { versao, notas: campo("notas"), traducoes: v["traducoes"].clone(), sha256, tamanho: v["tamanho"].as_u64().unwrap_or(0) })
+    Ok(Versao { versao, notas: campo("notas"), traducoes: v["traducoes"].clone(), sha256, tamanho: v["tamanho"].as_u64().unwrap_or(0), imagem: campo("imagem") })
 }
 
 #[tauri::command]
@@ -78,8 +90,9 @@ pub async fn app_update_check() -> Result<serde_json::Value, String> {
         }
         let (cur, r) = (versao(), ultima()?);
         let pendente = mais_nova(&r.versao, &cur);
+        let imagem = if pendente || NOVIDADE.load(Ordering::Relaxed) { r.imagem } else { String::new() };
         let v = serde_json::json!({
-            "atual": cur, "nova": r.versao, "pendente": pendente, "notas": r.notas, "traducoes": r.traducoes, "tamanho": r.tamanho
+            "atual": cur, "nova": r.versao, "pendente": pendente, "notas": r.notas, "traducoes": r.traducoes, "tamanho": r.tamanho, "imagem": imagem
         });
         if let Ok(mut e) = EM_DIA.lock() {
             *e = (!pendente).then(|| (std::time::Instant::now(), v.clone()));
@@ -120,7 +133,7 @@ fn instalar(app: &tauri::AppHandle) -> Result<(), String> {
         let _ = fs::rename(&velho, &exe);
         return Err(format!("não consegui trocar o programa: {e}"));
     }
-    if let Err(e) = std::process::Command::new(&exe).args(["--atualizado", &std::process::id().to_string()]).env_remove("HUNT_TOWERS_FAKE_VERSION").spawn() {
+    if let Err(e) = std::process::Command::new(&exe).args(["--atualizado", &std::process::id().to_string(), "--imagem-vista"]).env_remove("HUNT_TOWERS_FAKE_VERSION").spawn() {
         let _ = fs::remove_file(&exe);
         let _ = fs::rename(&velho, &exe);
         return Err(format!("não consegui reiniciar: {e}"));
@@ -162,6 +175,7 @@ fn baixar(app: &tauri::AppHandle, v: &Versao, novo: &std::path::Path) -> Result<
 pub fn depois_de_atualizar() {
     let args: Vec<String> = std::env::args().collect();
     let veio = args.iter().any(|a| a == "--atualizado");
+    NOVIDADE.store(veio && !args.iter().any(|a| a == "--imagem-vista"), Ordering::Relaxed);
     let Ok(exe) = std::env::current_exe() else { return };
     let velho = exe.with_extension("exe.old");
     // o Windows só deixa apagar o EXE antigo depois que ele fechou de vez

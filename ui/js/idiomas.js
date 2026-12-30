@@ -15,7 +15,7 @@ const IDIOMAS = {
     vazio: "Marque um filtro para ver os pontos no mapa.", resetar: "Resetar mapa", marcado: "Marcado",
     ajuda: "Passou por uma <em>torre</em> ou pegou um <em>presente</em>? Clique nele e o ponto fica <em>verde</em>. Cada mapa guarda o seu progresso. Use a roda do mouse para aproximar e arraste para mover o mapa.",
     updT: "Atualização pendente", updP: "Saiu uma versão nova do programa. Atualize para continuar usando.", versao: "Versão {a} → {b}",
-    mudou: "O que mudou", agora: "Atualizar agora", baixando: "Baixando…", baixandoN: "Baixando {n}%", instalando: "Instalando…", reiniciando: "Reiniciando…",
+    mudou: "O que mudou", continuar: "Continuar", agora: "Atualizar agora", baixando: "Baixando…", baixandoN: "Baixando {n}%", instalando: "Instalando…", reiniciando: "Reiniciando…",
     erro: "Não deu certo. Confira a internet e tente de novo.", tentar: "Tentar de novo" } },
   en: { nome: "English", bandeira: "us", t: {
     virada: "New Year countdown", boasFestas: "Happy holidays and good hunting!", anoNovo: "Happy New Year!",
@@ -31,7 +31,7 @@ const IDIOMAS = {
     vazio: "Turn on a filter to see its markers on the map.", resetar: "Reset map", marcado: "Done",
     ajuda: "Been to a <em>tower</em> or picked up a <em>gift</em>? Click it and the marker turns <em>green</em>. Progress is saved separately for each map. Scroll to zoom, drag to move around.",
     updT: "Update required", updP: "A new version is out. Update to keep using the tracker.", versao: "Version {a} → {b}",
-    mudou: "What's new", agora: "Update now", baixando: "Downloading…", baixandoN: "Downloading {n}%", instalando: "Installing…", reiniciando: "Restarting…",
+    mudou: "What's new", continuar: "Continue", agora: "Update now", baixando: "Downloading…", baixandoN: "Downloading {n}%", instalando: "Installing…", reiniciando: "Restarting…",
     erro: "The update didn't go through. Check your connection and try again.", tentar: "Try again" } },
   fr: { nome: "Français", bandeira: "fr", t: {
     virada: "Avant le nouvel an", boasFestas: "Joyeuses fêtes et bonne chasse !", anoNovo: "Bonne année !",
@@ -47,7 +47,7 @@ const IDIOMAS = {
     vazio: "Activez un filtre pour afficher ses repères sur la carte.", resetar: "Réinitialiser", marcado: "Fait",
     ajuda: "Vous êtes passé par une <em>tour</em> ou avez ramassé un <em>cadeau</em> ? Cliquez dessus : le repère passe au <em>vert</em>. La progression est propre à chaque carte. Molette pour zoomer, glissez pour vous déplacer.",
     updT: "Mise à jour requise", updP: "Une nouvelle version est disponible. Installez-la pour continuer.", versao: "Version {a} → {b}",
-    mudou: "Nouveautés", agora: "Mettre à jour", baixando: "Téléchargement…", baixandoN: "Téléchargement {n} %", instalando: "Installation…", reiniciando: "Redémarrage…",
+    mudou: "Nouveautés", continuar: "Continuer", agora: "Mettre à jour", baixando: "Téléchargement…", baixandoN: "Téléchargement {n} %", instalando: "Installation…", reiniciando: "Redémarrage…",
     erro: "La mise à jour a échoué. Vérifiez votre connexion et réessayez.", tentar: "Réessayer" } },
   de: { nome: "Deutsch", bandeira: "de", t: {
     virada: "Bis zum neuen Jahr", boasFestas: "Frohe Festtage und gute Jagd!", anoNovo: "Frohes neues Jahr!",
@@ -63,7 +63,7 @@ const IDIOMAS = {
     vazio: "Schalte einen Filter ein, um die Markierungen zu sehen.", resetar: "Zurücksetzen", marcado: "Erledigt",
     ajuda: "An einem <em>Turm</em> gewesen oder ein <em>Geschenk</em> eingesammelt? Klick darauf, dann wird die Markierung <em>grün</em>. Der Fortschritt wird für jede Karte einzeln gespeichert. Mausrad zum Zoomen, Ziehen zum Verschieben.",
     updT: "Update erforderlich", updP: "Eine neue Version ist da. Bitte aktualisieren, um weiterzumachen.", versao: "Version {a} → {b}",
-    mudou: "Neuerungen", agora: "Jetzt aktualisieren", baixando: "Wird geladen…", baixandoN: "Lädt … {n} %", instalando: "Wird installiert…", reiniciando: "Neustart…",
+    mudou: "Neuerungen", continuar: "Weiter", agora: "Jetzt aktualisieren", baixando: "Wird geladen…", baixandoN: "Lädt … {n} %", instalando: "Wird installiert…", reiniciando: "Neustart…",
     erro: "Das Update hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.", tentar: "Erneut versuchen" } },
   it: { nome: "Italiano", bandeira: "it", t: {
     virada: "Verso il nuovo anno", boasFestas: "Buone feste e buona caccia!", anoNovo: "Buon anno!",
@@ -79,7 +79,7 @@ const IDIOMAS = {
     vazio: "Attiva un filtro per vedere i punti sulla mappa.", resetar: "Azzera mappa", marcado: "Fatto",
     ajuda: "Sei passato da una <em>torre</em> o hai preso un <em>regalo</em>? Cliccaci sopra e il punto diventa <em>verde</em>. I progressi sono separati per ogni mappa. Rotellina per lo zoom, trascina per spostarti.",
     updT: "Aggiornamento richiesto", updP: "È uscita una nuova versione. Aggiorna per continuare.", versao: "Versione {a} → {b}",
-    mudou: "Novità", agora: "Aggiorna ora", baixando: "Download in corso…", baixandoN: "Download {n}%", instalando: "Installazione…", reiniciando: "Riavvio…",
+    mudou: "Novità", continuar: "Continua", agora: "Aggiorna ora", baixando: "Download in corso…", baixandoN: "Download {n}%", instalando: "Installazione…", reiniciando: "Riavvio…",
     erro: "Aggiornamento non riuscito. Controlla la connessione e riprova.", tentar: "Riprova" } },
   ja: { nome: "日本語", bandeira: "jp", t: {
     virada: "新年まで", boasFestas: "よいお年を！", anoNovo: "あけましておめでとうございます！",
@@ -95,7 +95,7 @@ const IDIOMAS = {
     vazio: "フィルターをオンにすると、マップにマーカーが表示されます。", resetar: "マップをリセット", marcado: "チェック済み",
     ajuda: "<em>タワー</em>を回ったり<em>プレゼント</em>を取ったりしたらクリック。マーカーが<em>緑色</em>に変わります。進行状況はマップごとに保存されます。ホイールで拡大、ドラッグで移動できます。",
     updT: "アップデートが必要です", updP: "新しいバージョンが公開されました。続けて使うにはアップデートしてください。", versao: "バージョン {a} → {b}",
-    mudou: "更新内容", agora: "今すぐアップデート", baixando: "ダウンロード中…", baixandoN: "ダウンロード中 {n}%", instalando: "インストール中…", reiniciando: "再起動中…",
+    mudou: "更新内容", continuar: "続ける", agora: "今すぐアップデート", baixando: "ダウンロード中…", baixandoN: "ダウンロード中 {n}%", instalando: "インストール中…", reiniciando: "再起動中…",
     erro: "アップデートできませんでした。接続を確認して、もう一度お試しください。", tentar: "再試行" } },
   ko: { nome: "한국어", bandeira: "kr", t: {
     virada: "새해까지", boasFestas: "즐거운 연말 보내세요!", anoNovo: "새해 복 많이 받으세요!",
@@ -111,7 +111,7 @@ const IDIOMAS = {
     vazio: "필터를 켜면 맵에 위치가 표시됩니다.", resetar: "맵 초기화", marcado: "완료",
     ajuda: "<em>타워</em>에 들렀거나 <em>선물</em>을 챙겼다면 클릭하세요. 표시가 <em>초록색</em>으로 바뀝니다. 진행 상황은 맵마다 따로 저장됩니다. 마우스 휠로 확대하고, 드래그해서 움직일 수 있습니다.",
     updT: "업데이트 필요", updP: "새 버전이 나왔습니다. 계속 사용하려면 업데이트해 주세요.", versao: "버전 {a} → {b}",
-    mudou: "변경 사항", agora: "지금 업데이트", baixando: "다운로드 중…", baixandoN: "다운로드 중 {n}%", instalando: "설치 중…", reiniciando: "다시 시작하는 중…",
+    mudou: "변경 사항", continuar: "계속", agora: "지금 업데이트", baixando: "다운로드 중…", baixandoN: "다운로드 중 {n}%", instalando: "설치 중…", reiniciando: "다시 시작하는 중…",
     erro: "업데이트하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.", tentar: "다시 시도" } },
   pl: { nome: "Polski", bandeira: "pl", t: {
     virada: "Do Nowego Roku", boasFestas: "Wesołych świąt i udanych łowów!", anoNovo: "Szczęśliwego Nowego Roku!",
@@ -127,7 +127,7 @@ const IDIOMAS = {
     vazio: "Włącz filtr, aby zobaczyć punkty na mapie.", resetar: "Resetuj mapę", marcado: "Odhaczone",
     ajuda: "<em>Wieża</em> sprawdzona albo <em>prezent</em> zebrany? Kliknij, a znacznik zmieni się na <em>zielony</em>. Postęp zapisuje się osobno dla każdej mapy. Kółko myszy przybliża, a przeciąganie przesuwa mapę.",
     updT: "Wymagana aktualizacja", updP: "Jest już nowa wersja. Zaktualizuj program, aby dalej z niego korzystać.", versao: "Wersja {a} → {b}",
-    mudou: "Co nowego", agora: "Aktualizuj teraz", baixando: "Pobieranie…", baixandoN: "Pobieranie {n}%", instalando: "Instalowanie…", reiniciando: "Ponowne uruchamianie…",
+    mudou: "Co nowego", continuar: "Dalej", agora: "Aktualizuj teraz", baixando: "Pobieranie…", baixandoN: "Pobieranie {n}%", instalando: "Instalowanie…", reiniciando: "Ponowne uruchamianie…",
     erro: "Aktualizacja się nie powiodła. Sprawdź połączenie i spróbuj ponownie.", tentar: "Spróbuj ponownie" } },
   ru: { nome: "Русский", bandeira: "ru", t: {
     virada: "До Нового года", boasFestas: "С наступающим и удачной охоты!", anoNovo: "С Новым годом!",
@@ -143,7 +143,7 @@ const IDIOMAS = {
     vazio: "Включите фильтр, чтобы увидеть метки на карте.", resetar: "Сбросить карту", marcado: "Отмечено",
     ajuda: "Проверили <em>вышку</em> или забрали <em>подарок</em>? Нажмите на метку, и она станет <em>зелёной</em>. Прогресс хранится отдельно для каждой карты. Колёсико мыши меняет масштаб, карту можно перетаскивать.",
     updT: "Требуется обновление", updP: "Вышла новая версия. Обновите программу, чтобы продолжить.", versao: "Версия {a} → {b}",
-    mudou: "Что нового", agora: "Обновить", baixando: "Загрузка…", baixandoN: "Загрузка {n}%", instalando: "Установка…", reiniciando: "Перезапуск…",
+    mudou: "Что нового", continuar: "Продолжить", agora: "Обновить", baixando: "Загрузка…", baixandoN: "Загрузка {n}%", instalando: "Установка…", reiniciando: "Перезапуск…",
     erro: "Не удалось обновить. Проверьте интернет и попробуйте ещё раз.", tentar: "Повторить" } },
   "zh-Hans": { nome: "简体中文", bandeira: "cn", t: {
     virada: "距离新年还有", boasFestas: "节日快乐，狩猎顺利！", anoNovo: "新年快乐！",
@@ -159,7 +159,7 @@ const IDIOMAS = {
     vazio: "开启筛选后，地图上会显示对应标记。", resetar: "重置地图", marcado: "已标记",
     ajuda: "搜完<em>塔楼</em>或拿到<em>礼物</em>后点一下，标记就会变<em>绿</em>。每张地图的进度分开保存。滚轮缩放，拖动可移动地图。",
     updT: "需要更新", updP: "新版本已发布，更新后即可继续使用。", versao: "版本 {a} → {b}",
-    mudou: "更新内容", agora: "立即更新", baixando: "正在下载…", baixandoN: "正在下载 {n}%", instalando: "正在安装…", reiniciando: "正在重启…",
+    mudou: "更新内容", continuar: "继续", agora: "立即更新", baixando: "正在下载…", baixandoN: "正在下载 {n}%", instalando: "正在安装…", reiniciando: "正在重启…",
     erro: "更新失败，请检查网络后重试。", tentar: "重试" } },
   es: { nome: "Español", bandeira: "es", t: {
     virada: "Falta para Año Nuevo", boasFestas: "¡Felices fiestas y buena caza!", anoNovo: "¡Feliz año nuevo!",
@@ -175,7 +175,7 @@ const IDIOMAS = {
     vazio: "Activa un filtro para ver sus puntos en el mapa.", resetar: "Reiniciar mapa", marcado: "Hecho",
     ajuda: "¿Has pasado por una <em>torre</em> o has recogido un <em>regalo</em>? Haz clic y el punto se pondrá <em>verde</em>. Cada mapa guarda su propio progreso. Usa la rueda del ratón para acercar y arrastra para moverte.",
     updT: "Actualización necesaria", updP: "Hay una versión nueva. Actualiza para seguir usando el programa.", versao: "Versión {a} → {b}",
-    mudou: "Novedades", agora: "Actualizar ahora", baixando: "Descargando…", baixandoN: "Descargando {n} %", instalando: "Instalando…", reiniciando: "Reiniciando…",
+    mudou: "Novedades", continuar: "Continuar", agora: "Actualizar ahora", baixando: "Descargando…", baixandoN: "Descargando {n} %", instalando: "Instalando…", reiniciando: "Reiniciando…",
     erro: "No se ha podido actualizar. Comprueba la conexión e inténtalo de nuevo.", tentar: "Reintentar" } },
   "zh-Hant": { nome: "繁體中文", bandeira: "tw", t: {
     virada: "距離新年還有", boasFestas: "佳節愉快，狩獵順利！", anoNovo: "新年快樂！",
@@ -191,7 +191,7 @@ const IDIOMAS = {
     vazio: "開啟篩選後，地圖上會顯示對應標記。", resetar: "重設地圖", marcado: "已標記",
     ajuda: "搜完<em>塔樓</em>或拿到<em>禮物</em>後點一下，標記就會變<em>綠</em>。每張地圖的進度分開儲存。滾輪縮放，拖曳可移動地圖。",
     updT: "需要更新", updP: "新版本推出了，更新後即可繼續使用。", versao: "版本 {a} → {b}",
-    mudou: "更新內容", agora: "立即更新", baixando: "下載中…", baixandoN: "下載中 {n}%", instalando: "安裝中…", reiniciando: "重新啟動中…",
+    mudou: "更新內容", continuar: "繼續", agora: "立即更新", baixando: "下載中…", baixandoN: "下載中 {n}%", instalando: "安裝中…", reiniciando: "重新啟動中…",
     erro: "更新失敗，請檢查網路後再試一次。", tentar: "重試" } },
   tr: { nome: "Türkçe", bandeira: "tr", t: {
     virada: "Yeni yıla kalan süre", boasFestas: "İyi seneler, iyi avlar!", anoNovo: "Mutlu yıllar!",
@@ -207,7 +207,7 @@ const IDIOMAS = {
     vazio: "Haritadaki noktaları görmek için bir filtre aç.", resetar: "Haritayı sıfırla", marcado: "Tamam",
     ajuda: "Bir <em>kuleye</em> uğradın ya da bir <em>hediye</em> mi aldın? Üstüne tıkla, nokta <em>yeşile</em> döner. Her haritanın ilerlemesi ayrı kaydedilir. Tekerlekle yakınlaştır, sürükleyerek gezin.",
     updT: "Güncelleme gerekli", updP: "Yeni sürüm çıktı. Devam etmek için güncelle.", versao: "Sürüm {a} → {b}",
-    mudou: "Yenilikler", agora: "Şimdi güncelle", baixando: "İndiriliyor…", baixandoN: "İndiriliyor %{n}", instalando: "Kuruluyor…", reiniciando: "Yeniden başlatılıyor…",
+    mudou: "Yenilikler", continuar: "Devam et", agora: "Şimdi güncelle", baixando: "İndiriliyor…", baixandoN: "İndiriliyor %{n}", instalando: "Kuruluyor…", reiniciando: "Yeniden başlatılıyor…",
     erro: "Güncelleme başarısız oldu. Bağlantını kontrol edip tekrar dene.", tentar: "Tekrar dene" } },
   uk: { nome: "Українська", bandeira: "ua", t: {
     virada: "До Нового року", boasFestas: "Зі святами та вдалого полювання!", anoNovo: "З Новим роком!",
@@ -223,7 +223,7 @@ const IDIOMAS = {
     vazio: "Увімкніть фільтр, щоб побачити позначки на мапі.", resetar: "Скинути мапу", marcado: "Позначено",
     ajuda: "Перевірили <em>вежу</em> чи забрали <em>подарунок</em>? Натисніть на позначку, і вона стане <em>зеленою</em>. Поступ зберігається окремо для кожної мапи. Коліщатко миші змінює масштаб, мапу можна перетягувати.",
     updT: "Потрібне оновлення", updP: "Вийшла нова версія. Оновіть програму, щоб продовжити.", versao: "Версія {a} → {b}",
-    mudou: "Що нового", agora: "Оновити", baixando: "Завантаження…", baixandoN: "Завантаження {n}%", instalando: "Встановлення…", reiniciando: "Перезапуск…",
+    mudou: "Що нового", continuar: "Продовжити", agora: "Оновити", baixando: "Завантаження…", baixandoN: "Завантаження {n}%", instalando: "Встановлення…", reiniciando: "Перезапуск…",
     erro: "Не вдалося оновити. Перевірте інтернет і спробуйте ще раз.", tentar: "Спробувати ще раз" } },
 };
 /** Idioma da lista que corresponde ao do sistema ("pt-PT", "zh-TW", "es-MX"...); fora da lista, inglês. */

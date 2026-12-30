@@ -29,7 +29,7 @@ function traduzir() {
   for (const o of $("lingua-lista").children) o.setAttribute("aria-selected", o.dataset.l === lingua);
   document.title = "Hunt Showdown: " + t("titulo");
   if (T) invoke("nomear_janela", { portugues: lingua === "pt-BR" }).catch(() => {});
-  if (update) notasDaVersao();
+  if (update) notasDaVersao(update);
   if (!$("upd-btn").disabled) $("upd-txt").textContent = t("agora");
   if (lado) { drawDots(); fit(); }   // o cabeçalho pode mudar de altura
   if ($("virada")) festejar();
@@ -372,7 +372,7 @@ function resetZoom(modo) { Z.z = 1; Z.x = Z.y = 0; applyZoom(modo); }
 
 
 // ---------- filtros e reset ----------
-const bloqueado = () => $("upd").classList.contains("show");
+const bloqueado = () => $("upd").classList.contains("show") && !$("upd").classList.contains("nov");
 for (const c of LISTA) $("f-" + c).addEventListener("change", e => {
   filtros[c] = e.target.checked; e.target.blur();
   drawDots(); panel(); save();
@@ -389,8 +389,9 @@ addEventListener("contextmenu", e => e.preventDefault());
 async function procurarAtualizacao() {
   if (!ATUALIZA || bloqueado()) return;
   try { update = await invoke("app_update_check"); } catch (e) { setTimeout(procurarAtualizacao, 5 * 60 * 1000); return; }   // sem internet: segue normal e tenta de novo
-  if (!update.pendente) { update = null; return; }
-  notasDaVersao();
+  if (!update.pendente) { const u = update; update = null; return novidade(u); }
+  $("upd").classList.remove("nov"); $("upd-t").textContent = t("updT"); $("upd-txt").textContent = t("agora");
+  notasDaVersao(update);
   abrirIdiomas(false);
   window.flushSave();
   $("app").inert = true;
@@ -398,9 +399,25 @@ async function procurarAtualizacao() {
   $("upd").classList.add("show");   // só sai daqui atualizando
   $("upd-btn").focus();
 }
-function notasDaVersao() {
-  const u = update, tr = u.traducoes || {};
+// Quem atualizou de uma versão que não mostrava a imagem vê o que mudou uma vez, já no programa novo. Não bloqueia nada.
+async function novidade(u) {
+  if (!T || !u.imagem || !await invoke("novidade", { vista: false }).catch(() => false)) return;
+  notasDaVersao(u);
+  $("upd-t").textContent = t("mudou"); $("upd-v").textContent = u.nova; $("upd-txt").textContent = t("continuar");
+  $("upd").classList.add("nov", "show"); $("upd-btn").focus();
+}
+function fecharNovidade() {
+  $("upd").classList.remove("nov", "show"); $("upd-img").removeAttribute("src");
+  $("upd-t").textContent = t("updT"); $("upd-txt").textContent = t("agora");
+  invoke("novidade", { vista: true }).catch(() => {});
+}
+addEventListener("keydown", e => { if (e.key === "Escape" && $("upd").classList.contains("nov")) fecharNovidade(); });
+function notasDaVersao(u) {
+  const tr = u.traducoes || {}, img = $("upd-img");
   $("upd-v").textContent = t("versao", { a: u.atual, b: u.nova });
+  // a imagem vem dentro do aviso da versão: nada mais é baixado, e só webp embutido é aceito
+  img.hidden = !/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(u.imagem || "");
+  if (!img.hidden) img.src = u.imagem;
   const itens = (lingua === "pt-BR" ? u.notas : tr[lingua] || tr.en || u.notas || "").split("\n").map(l => l.replace(/^[-*]\s+/, "").replace(/\*\*/g, "").trim()).filter(l => l && !l.startsWith("#"));
   const box = $("upd-notas"); box.innerHTML = "";
   if (itens.length) {
@@ -410,6 +427,7 @@ function notasDaVersao() {
   }
 }
 $("upd-btn").addEventListener("click", async () => {
+  if ($("upd").classList.contains("nov")) return fecharNovidade();
   const b = $("upd-btn"), txt = $("upd-txt"), erro = $("upd-erro");
   b.disabled = true; erro.classList.remove("show"); $("upd").classList.add("baixando"); txt.textContent = t("baixando");
   window.flushSave();

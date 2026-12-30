@@ -178,6 +178,7 @@ fn main() {
             pagina::pagina_dormir,
             atualizacao::app_version,
             atualizacao::app_update_check,
+            atualizacao::novidade,
             atualizacao::app_update_install
         ])
         .run(contexto)

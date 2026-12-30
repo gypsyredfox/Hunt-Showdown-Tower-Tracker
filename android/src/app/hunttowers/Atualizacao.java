@@ -70,6 +70,7 @@ final class Atualizacao {
         r.put("nova", v.getString("versao"));
         r.put("notas", v.optString("notas"));
         r.put("traducoes", v.optJSONObject("traducoes"));
+        r.put("imagem", v.optString("imagem"));
         return r.toString();
     }
 

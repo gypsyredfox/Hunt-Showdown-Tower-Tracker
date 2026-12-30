@@ -12,6 +12,10 @@ uma linha por item, começando com "- ". Primeiro em português; depois, se quis
 uma parte para cada idioma da interface, aberta por uma linha "---en---", "---es---" etc.
 Quem usa um idioma sem parte própria lê a parte em inglês.
 
+Toda versão publicada precisa de uma imagem mostrando o que mudou: o arquivo .webp de mesmo nome
+das notas (.notas/1.2.0.md -> .notas/1.2.0.webp), até 45 KB e sem texto preso a um idioma. Ela vai
+dentro do versao.json e aparece na tela de atualização do Windows e do Android.
+
 Toda versão publicada é obrigatória para quem já tem o programa.
 
 Lê o .env (ignorado pelo Git, veja .env.example): GH_PUBLISH_ACCOUNT, GH_DEFAULT_ACCOUNT,
@@ -22,6 +26,7 @@ Passos: versão no Cargo.toml e no tauri.conf.json -> copia o código para BUILD
 --remap-path-prefix -> procura PERSONAL_WORDS no EXE (para se achar) -> EXE e
 .sha256 em target/dist -> android/build.sh compila e assina o APK -> commit (os hooks conferem de novo), tag, push e release.
 """
+import base64
 import hashlib
 import json
 import os
@@ -41,6 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSET = "Hunt-Showdown-Towers.exe"  # não mudar: as versões já instaladas procuram este nome
 APK = "Hunt-Showdown-Towers.apk"  # idem, no app Android
 REPO = "Hunt-Showdown-Tower-Tracker"
+IMAGEM = ""  # demonstração do que mudou, lida em main()
 SYNC_FILES = ["build.rs", "Cargo.toml", "Cargo.lock", "tauri.conf.json"]
 SYNC_DIRS = ["src", "ui", "icons", "capabilities", "vendor", "fontes"]
 # o programa é só visual: nada disto pode existir no EXE (simular teclas, entrar em outro programa ou ler a memória dele)
@@ -104,7 +110,7 @@ def compilar_apk(ver, pt, traducoes, ws, dist, env_file):
     sha = hashlib.sha256(data).hexdigest()
     shutil.copy2(apk, dist / APK)
     (dist / f"{APK}.sha256").write_text(f"{sha}  {APK}\n", encoding="ascii")
-    (dist / "versao-android.json").write_text(json.dumps({**info, "release": ver, "notas": pt, "traducoes": traducoes, "sha256": sha, "tamanho": len(data)}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (dist / "versao-android.json").write_text(json.dumps({**info, "release": ver, "notas": pt, "traducoes": traducoes, "sha256": sha, "tamanho": len(data), "imagem": IMAGEM}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("APK limpo:", info["versao"], len(data), "bytes, sha256", sha)
     if env_file.get("COPY_EXE_TO"):
         shutil.copy2(apk, Path(env_file["COPY_EXE_TO"]).with_name("Hunt Showdown - Towers.apk"))
@@ -143,6 +149,17 @@ def main():
         notes = rest[0] if rest else ""
     if not notes.strip():
         sys.exit("escreva o que mudou: as notas aparecem para todo mundo na janela de atualização")
+    # regra: nenhuma atualização sai sem mostrar em imagem o que mudou
+    foto = Path(a[a.index("--notes-file") + 1]).with_suffix(".webp") if "--notes-file" in a else None
+    if not foto or not foto.is_file():
+        sys.exit(f"falta a imagem do que mudou ({foto or 'use --notes-file'}); ela aparece na tela de atualização")
+    dados = foto.read_bytes()
+    if dados[:4] != b"RIFF" or dados[8:12] != b"WEBP" or len(dados) > 45 * 1024:
+        sys.exit(f"a imagem do que mudou precisa ser webp de até 45 KB ({foto.name}: {len(dados) // 1024} KB)")
+    if scan(dados, words(load_env())):
+        sys.exit("a imagem do que mudou tem dado pessoal")
+    global IMAGEM
+    IMAGEM = "data:image/webp;base64," + base64.b64encode(dados).decode("ascii")
     pedacos = re.split(r"(?m)^---([A-Za-z-]+)---\s*$", notes)
     pt, traducoes = pedacos[0].strip(), {k: t.strip() for k, t in zip(pedacos[1::2], pedacos[2::2])}
     env_file = load_env()
@@ -223,7 +240,7 @@ def compilar_exe(ver, pt, traducoes, ws, dist, env_file):
     (dist / f"{ASSET}.sha256").write_text(f"{sha}  {ASSET}\n", encoding="ascii")
     print("sha256", sha)
     # o programa instalado lê este arquivo para saber que existe versão nova
-    (dist / "versao.json").write_text(json.dumps({"versao": ver, "notas": pt, "traducoes": traducoes, "sha256": sha, "tamanho": len(data)}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (dist / "versao.json").write_text(json.dumps({"versao": ver, "notas": pt, "traducoes": traducoes, "sha256": sha, "tamanho": len(data), "imagem": IMAGEM}, ensure_ascii=False, indent=1), encoding="utf-8")
     if env_file.get("COPY_EXE_TO"):
         try:
             shutil.copy2(exe, env_file["COPY_EXE_TO"])
